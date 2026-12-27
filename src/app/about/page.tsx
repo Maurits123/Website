@@ -1,128 +1,130 @@
-'use client'
+import type { Metadata } from 'next'
+import Link from 'next/link'
+import { ArrowLeft, Award, GraduationCap } from 'lucide-react'
+import { EDUCATION, EXPERIENCE, LEADERSHIP, PROFILE } from '@/data/portfolio'
 
-import { motion } from 'framer-motion'
-import { useEffect, useState } from 'react'
-import { getProfile, Profile } from '@/lib/data'
+export const metadata: Metadata = {
+  title: 'Experience & Education',
+  description:
+    'Maurits Deman — Memory Validation Engineer at AMD, Mixed Signal SOC ATE Test Engineer at NXP Semiconductors, Samsung Austin Semiconductor, and UT Austin MSE ECE + BS ECE / BA Plan II Honors.',
+}
 
-export default function About() {
-  const [profile, setProfile] = useState<Profile | null>(null)
-
-  useEffect(() => {
-    getProfile().then(setProfile)
-  }, [])
-
-  if (!profile) {
-    return (
-      <div className="section-padding">
-        <div className="container-max">
-          <div className="max-w-4xl mx-auto">
-            <div className="text-center mb-16">
-              <div className="animate-pulse">
-                <div className="h-12 bg-gray-300 dark:bg-gray-700 rounded mb-6"></div>
-                <div className="w-24 h-1 bg-gray-300 dark:bg-gray-700 mx-auto rounded-full"></div>
-              </div>
-            </div>
-            <div className="animate-pulse space-y-4">
-              <div className="h-4 bg-gray-300 dark:bg-gray-700 rounded"></div>
-              <div className="h-4 bg-gray-300 dark:bg-gray-700 rounded"></div>
-              <div className="h-4 bg-gray-300 dark:bg-gray-700 rounded"></div>
-            </div>
-          </div>
-        </div>
-      </div>
-    )
-  }
-
+export default function AboutPage() {
   return (
-    <div className="section-padding">
-      <div className="container-max">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6 }}
-          className="max-w-4xl mx-auto"
+    <div className="mx-auto max-w-5xl px-4 py-10 sm:px-6 lg:px-8">
+      <div className="border-b border-[var(--border-hairline)] pb-6">
+        <Link
+          href="/#chapter-experience"
+          className="inline-flex items-center gap-1.5 font-mono text-xs uppercase tracking-wider text-bench-orange hover:underline dark:text-bench-amber"
         >
-          <div className="text-center mb-16">
-            <h1 className="text-4xl font-bold text-gray-900 dark:text-white sm:text-5xl mb-6">
-              About Me
-            </h1>
-            <div className="w-24 h-1 bg-blue-600 dark:bg-blue-400 mx-auto rounded-full"></div>
-          </div>
-          
-          <div className="prose prose-lg dark:prose-invert max-w-none">
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.2 }}
-              className="mb-8"
-            >
-              <p className="text-xl text-gray-600 dark:text-gray-300 leading-relaxed mb-6">
-                {profile.bio}
-              </p>
-              
-              <p className="text-lg text-gray-600 dark:text-gray-300 leading-relaxed mb-6">
-                I&apos;m a passionate software engineer with expertise in full-stack development, cloud technologies, 
-                and modern web frameworks. My experience spans from frontend development with React and Vue.js 
-                to backend services using Node.js, Python, and cloud platforms like AWS and Azure.
-              </p>
-            </motion.div>
-            
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.4 }}
-              className="grid grid-cols-1 md:grid-cols-2 gap-8 mb-12"
-            >
-              <div className="card p-6">
-                <h3 className="text-xl font-semibold text-gray-900 dark:text-white mb-4">
-                  Technical Skills
-                </h3>
-                <ul className="space-y-2 text-gray-600 dark:text-gray-300">
-                  <li>• Frontend Development (React, Vue.js, TypeScript)</li>
-                  <li>• Backend Development (Node.js, Python, Express)</li>
-                  <li>• Cloud Platforms (AWS, Azure, Google Cloud)</li>
-                  <li>• Database Management (PostgreSQL, MongoDB, Redis)</li>
-                  <li>• DevOps & CI/CD (Docker, Kubernetes, GitHub Actions)</li>
-                  <li>• Mobile Development (React Native, Flutter)</li>
-                </ul>
-              </div>
-              
-              <div className="card p-6">
-                <h3 className="text-xl font-semibold text-gray-900 dark:text-white mb-4">
-                  Education
-                </h3>
-                <div className="space-y-3 text-gray-600 dark:text-gray-300">
-                  <div>
-                    <p className="font-medium">Bachelor of Science</p>
-                    <p>Computer Science</p>
-                    <p className="text-sm text-gray-500 dark:text-gray-400">2020-2024</p>
-                  </div>
-                  <div>
-                    <p className="font-medium">Certifications</p>
-                    <p>AWS Solutions Architect, Google Cloud Professional</p>
-                    <p className="text-sm text-gray-500 dark:text-gray-400">2023-2024</p>
-                  </div>
-                </div>
-              </div>
-            </motion.div>
-            
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.6 }}
-              className="text-center"
-            >
-              <a
-                href="/Maurits Deman Resume.pdf"
-                download
-                className="btn-primary text-lg px-8 py-3 inline-block"
-              >
-                Download My Resume
-              </a>
-            </motion.div>
-          </div>
-        </motion.div>
+          <ArrowLeft className="h-3.5 w-3.5" />
+          <span>Return to Interactive 3D Validation Bench</span>
+        </Link>
+        <h1 className="mt-2 font-display text-3xl font-bold tracking-tight sm:text-4xl">
+          {PROFILE.name} — Engineering & Academic Dossier
+        </h1>
+        <p className="mt-2 text-base text-[var(--ink-secondary)]">
+          {PROFILE.heroSummary}
+        </p>
       </div>
+
+      <section className="mt-10 space-y-5">
+        <h2 className="font-mono text-xs font-bold uppercase tracking-wider text-bench-orange dark:text-bench-amber">
+          Silicon, ATE & Fab Engineering Experience
+        </h2>
+        {EXPERIENCE.map((exp) => (
+          <article key={exp.id} className="paper-card p-6">
+            <div className="flex flex-wrap items-start justify-between gap-2">
+              <div>
+                <h3 className="font-display text-xl font-bold">{exp.company}</h3>
+                <p className="font-medium text-bench-orange dark:text-bench-amber">
+                  {exp.role}
+                </p>
+              </div>
+              <div className="text-right font-mono text-xs text-[var(--ink-muted)]">
+                <div>{exp.period}</div>
+                <div>{exp.location}</div>
+              </div>
+            </div>
+            <p className="mt-3 text-sm leading-relaxed text-[var(--ink-secondary)]">
+              {exp.summary}
+            </p>
+            <ul className="mt-3 space-y-1.5 text-sm text-[var(--ink-secondary)]">
+              {exp.highlights.map((item, i) => (
+                <li key={i} className="flex gap-2">
+                  <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-bench-orange dark:bg-bench-amber" />
+                  <span>{item}</span>
+                </li>
+              ))}
+            </ul>
+          </article>
+        ))}
+      </section>
+
+      <section className="mt-10 space-y-4">
+        <div className="flex items-center gap-2 font-mono text-xs font-bold uppercase tracking-wider text-bench-orange dark:text-bench-amber">
+          <GraduationCap className="h-4 w-4" />
+          <span>The University of Texas at Austin</span>
+        </div>
+        {EDUCATION.map((edu) => (
+          <div key={edu.id} className="instrument-panel p-6">
+            <div className="flex flex-wrap justify-between gap-2">
+              <div>
+                <h3 className="font-display text-lg font-bold">{edu.degree}</h3>
+                <p className="text-sm font-medium text-bench-orange dark:text-bench-amber">
+                  {edu.track}
+                </p>
+              </div>
+              <div className="text-right font-mono text-xs">
+                <div className="font-bold">GPA {edu.gpa}</div>
+                <div className="text-[var(--ink-muted)]">{edu.period}</div>
+              </div>
+            </div>
+            <ul className="mt-3 space-y-1.5 text-sm text-[var(--ink-secondary)]">
+              {edu.details.map((d, i) => (
+                <li key={i}>{d}</li>
+              ))}
+            </ul>
+            <div className="mt-3 flex flex-wrap gap-2">
+              {edu.honors.map((h) => (
+                <span
+                  key={h}
+                  className="inline-flex items-center gap-1 rounded border border-bench-orange/30 bg-bench-orange/10 px-2.5 py-1 font-mono text-xs text-bench-orange dark:border-bench-amber/30 dark:bg-bench-amber/10 dark:text-bench-amber"
+                >
+                  <Award className="h-3 w-3" />
+                  {h}
+                </span>
+              ))}
+            </div>
+          </div>
+        ))}
+      </section>
+
+      <section className="mt-10 space-y-4">
+        <h2 className="font-mono text-xs font-bold uppercase tracking-wider text-bench-orange dark:text-bench-amber">
+          Leadership & Consulting
+        </h2>
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+          {LEADERSHIP.map((lead) => (
+            <div key={lead.organization} className="paper-card p-5">
+              <div className="font-mono text-[11px] text-[var(--ink-muted)]">
+                {lead.period}
+              </div>
+              <h3 className="mt-1 font-display text-base font-bold">
+                {lead.organization}
+              </h3>
+              <div className="text-xs font-semibold text-bench-orange dark:text-bench-amber">
+                {lead.role}
+              </div>
+              <ul className="mt-2.5 space-y-1.5 text-xs leading-relaxed text-[var(--ink-secondary)]">
+                {lead.highlights.map((h, idx) => (
+                  <li key={idx}>{h}</li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+      </section>
     </div>
   )
 }

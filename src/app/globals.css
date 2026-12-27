@@ -2,35 +2,152 @@
 @tailwind components;
 @tailwind utilities;
 
+:root {
+  --surface-primary: #F7F4EE;
+  --surface-chassis: #ECE8E1;
+  --surface-elevated: #FBF9F5;
+  --ink-primary: #1C1D21;
+  --ink-secondary: #4A4D55;
+  --ink-muted: #6E727C;
+  --border-hairline: rgba(28, 29, 33, 0.14);
+  --accent-orange: #C84B0F;
+  --accent-amber: #F59E0B;
+  --accent-signal: #0F5132;
+}
+
+.dark {
+  --surface-primary: #0E1014;
+  --surface-chassis: #171A21;
+  --surface-elevated: #1D212A;
+  --ink-primary: #F2EFE9;
+  --ink-secondary: #B7BCC8;
+  --ink-muted: #7D8494;
+  --border-hairline: rgba(242, 239, 233, 0.11);
+  --accent-orange: #D95B16;
+  --accent-amber: #F59E0B;
+  --accent-signal: #38BDF8;
+}
+
 @layer base {
   html {
     scroll-behavior: smooth;
+    background-color: var(--surface-primary);
+    color: var(--ink-primary);
   }
-  
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+
   body {
-    @apply bg-white dark:bg-gray-900 text-gray-900 dark:text-gray-100 transition-colors duration-300;
+    background-color: var(--surface-primary);
+    color: var(--ink-primary);
+    font-feature-settings: 'ss01' on, 'ss02' on, 'cv01' on;
+    -webkit-font-smoothing: antialiased;
+    transition: background-color 280ms ease, color 280ms ease;
+  }
+
+  ::selection {
+    background-color: rgba(200, 75, 15, 0.22);
+    color: inherit;
+  }
+
+  .dark ::selection {
+    background-color: rgba(245, 158, 11, 0.28);
+    color: #fff;
   }
 }
 
 @layer components {
-  .btn-primary {
-    @apply bg-burnt-orange-600 hover:bg-burnt-orange-700 dark:bg-burnt-orange-500 dark:hover:bg-burnt-orange-600 text-white font-medium py-2 px-4 rounded-lg transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-burnt-orange-500 focus:ring-offset-2 dark:focus:ring-offset-gray-900;
+  .bench-grid-bg {
+    background-image:
+      linear-gradient(to right, rgba(28, 29, 33, 0.045) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(28, 29, 33, 0.045) 1px, transparent 1px);
+    background-size: 28px 28px;
   }
-  
-  .btn-secondary {
-    @apply bg-gray-200 hover:bg-gray-300 dark:bg-gray-700 dark:hover:bg-gray-600 text-gray-900 dark:text-gray-100 font-medium py-2 px-4 rounded-lg transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-gray-500 focus:ring-offset-2 dark:focus:ring-offset-gray-900;
+
+  .dark .bench-grid-bg {
+    background-image:
+      linear-gradient(to right, rgba(56, 189, 248, 0.04) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(245, 158, 11, 0.035) 1px, transparent 1px);
+    background-size: 28px 28px;
   }
-  
-  .card {
-    @apply bg-white dark:bg-gray-800 rounded-xl shadow-lg hover:shadow-xl transition-shadow duration-300 border border-gray-200 dark:border-gray-700;
+
+  .instrument-panel {
+    @apply rounded-2xl border transition-colors duration-300;
+    background-color: var(--surface-chassis);
+    border-color: var(--border-hairline);
+    box-shadow:
+      0 1px 0 rgba(255, 255, 255, 0.65) inset,
+      0 12px 28px -16px rgba(28, 29, 33, 0.16);
   }
-  
-  .section-padding {
-    @apply py-16 px-4 sm:px-6 lg:px-8;
+
+  .dark .instrument-panel {
+    box-shadow:
+      0 1px 0 rgba(255, 255, 255, 0.06) inset,
+      0 16px 36px -16px rgba(0, 0, 0, 0.72);
   }
-  
-  .container-max {
-    @apply max-w-7xl mx-auto;
+
+  .paper-card {
+    @apply rounded-xl border transition-all duration-200;
+    background-color: var(--surface-elevated);
+    border-color: var(--border-hairline);
+  }
+
+  .tactile-btn-primary {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2.5 font-mono text-xs font-medium uppercase tracking-wider text-white transition-all duration-150 active:translate-y-[1px];
+    background-color: var(--accent-orange);
+    box-shadow:
+      0 1px 0 rgba(255, 255, 255, 0.28) inset,
+      0 2px 0 rgba(0, 0, 0, 0.32),
+      0 6px 14px -4px rgba(200, 75, 15, 0.42);
+  }
+
+  .tactile-btn-primary:hover {
+    filter: brightness(1.07);
+  }
+
+  .tactile-btn-secondary {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg border px-4 py-2.5 font-mono text-xs font-medium uppercase tracking-wider transition-all duration-150 active:translate-y-[1px];
+    background-color: var(--surface-chassis);
+    border-color: var(--border-hairline);
+    color: var(--ink-primary);
+    box-shadow:
+      0 1px 0 rgba(255, 255, 255, 0.65) inset,
+      0 2px 0 rgba(28, 29, 33, 0.12);
+  }
+
+  .dark .tactile-btn-secondary {
+    box-shadow:
+      0 1px 0 rgba(255, 255, 255, 0.07) inset,
+      0 2px 0 rgba(0, 0, 0, 0.55);
+  }
+
+  .tactile-btn-secondary:hover {
+    border-color: var(--accent-orange);
+  }
+
+  .telemetry-pill {
+    @apply inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 font-mono text-[11px] tracking-tight;
+    background-color: var(--surface-elevated);
+    border-color: var(--border-hairline);
   }
 }
 
+/* Custom subtle scrollbars for drawers & thesis reader */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(120, 124, 135, 0.35);
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(200, 75, 15, 0.65);
+}

@@ -2,79 +2,87 @@
 
 import { createContext, useContext, useEffect, useState } from 'react'
 
-type Theme = 'dark' | 'light' | 'system'
+export type LabMode = 'daylight' | 'cleanroom'
 
 type ThemeProviderProps = {
   children: React.ReactNode
-  defaultTheme?: Theme
+  defaultMode?: LabMode
   storageKey?: string
 }
 
 type ThemeProviderState = {
-  theme: Theme
-  setTheme: (theme: Theme) => void
+  mode: LabMode
+  isCleanroom: boolean
+  setMode: (mode: LabMode) => void
+  toggleMode: () => void
 }
 
-const initialState: ThemeProviderState = {
-  theme: 'system',
-  setTheme: () => null,
-}
-
-const ThemeProviderContext = createContext<ThemeProviderState>(initialState)
+const ThemeProviderContext = createContext<ThemeProviderState>({
+  mode: 'daylight',
+  isCleanroom: false,
+  setMode: () => null,
+  toggleMode: () => null,
+})
 
 export default function ThemeProvider({
   children,
-  defaultTheme = 'system',
-  storageKey = 'portfolio-theme',
-  ...props
+  defaultMode = 'daylight',
+  storageKey = 'validation-bench-mode',
 }: ThemeProviderProps) {
-  const [theme, setTheme] = useState<Theme>(defaultTheme)
+  const [mode, setModeState] = useState<LabMode>(defaultMode)
 
   useEffect(() => {
-    const stored = localStorage.getItem(storageKey) as Theme
-    if (stored) {
-      setTheme(stored)
+    try {
+      const params = new URLSearchParams(window.location.search)
+      const queryMode = params.get('mode')
+      if (queryMode === 'cleanroom' || queryMode === 'dark') {
+        setModeState('cleanroom')
+        return
+      }
+      if (queryMode === 'daylight' || queryMode === 'light') {
+        setModeState('daylight')
+        return
+      }
+      const stored = window.localStorage.getItem(storageKey)
+      if (stored === 'cleanroom' || stored === 'daylight') {
+        setModeState(stored)
+      }
+    } catch {
+      // Ignore storage access errors in restricted browsers
     }
   }, [storageKey])
 
   useEffect(() => {
     const root = window.document.documentElement
-
     root.classList.remove('light', 'dark')
+    root.classList.add(mode === 'cleanroom' ? 'dark' : 'light')
+  }, [mode])
 
-    if (theme === 'system') {
-      const systemTheme = window.matchMedia('(prefers-color-scheme: dark)')
-        .matches
-        ? 'dark'
-        : 'light'
-
-      root.classList.add(systemTheme)
-      return
+  const setMode = (next: LabMode) => {
+    setModeState(next)
+    try {
+      window.localStorage.setItem(storageKey, next)
+    } catch {
+      // Ignore storage access errors
     }
+  }
 
-    root.classList.add(theme)
-  }, [theme])
-
-  const value = {
-    theme,
-    setTheme: (theme: Theme) => {
-      localStorage.setItem(storageKey, theme)
-      setTheme(theme)
-    },
+  const toggleMode = () => {
+    setMode(mode === 'daylight' ? 'cleanroom' : 'daylight')
   }
 
   return (
-    <ThemeProviderContext.Provider {...props} value={value}>
+    <ThemeProviderContext.Provider
+      value={{
+        mode,
+        isCleanroom: mode === 'cleanroom',
+        setMode,
+        toggleMode,
+      }}
+    >
       {children}
     </ThemeProviderContext.Provider>
   )
 }
 
-export const useTheme = () => {
-  const context = useContext(ThemeProviderContext)
-
-  if (context === undefined)
-    throw new Error('useTheme must be used within a ThemeProvider')
-
-  return context
-}
+export const useTheme = () => useContext(ThemeProviderContext)

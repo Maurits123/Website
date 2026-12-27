@@ -1,14 +1,7 @@
-import Hero from '@/components/Hero'
-import About from '@/components/About'
-import ProjectsGrid from '@/components/ProjectsGrid'
+import { getParsedThesis } from '@/lib/thesis'
+import ValidationBenchWorkspace from '@/components/ValidationBenchWorkspace'
 
-export default function Home() {
-  return (
-    <>
-      <Hero />
-      <About />
-      <ProjectsGrid />
-    </>
-  )
+export default function HomePage() {
+  const thesis = getParsedThesis()
+  return <ValidationBenchWorkspace thesis={thesis} />
 }
-
