@@ -31,13 +31,17 @@ const proc = spawn(chrome, [
 ], { stdio: 'ignore' })
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
-let targets
-for (let i = 0; i < 60 && !targets; i++) {
-  try { targets = await (await fetch(`http://127.0.0.1:${port}/json`)).json() } catch { await sleep(250) }
+let pageTarget
+for (let i = 0; i < 60 && !pageTarget; i++) {
+  try {
+    const targets = await (await fetch(`http://127.0.0.1:${port}/json`)).json()
+    pageTarget = targets.find((t) => t.type === 'page')
+  } catch { /* Chrome is still starting. */ }
+  if (!pageTarget) await sleep(250)
 }
-if (!targets) { console.error('Chrome did not start; is another check still running?'); proc.kill(); process.exit(1) }
+if (!pageTarget) { console.error('Chrome did not start; is another check still running?'); proc.kill(); process.exit(1) }
 
-const ws = new WebSocket(targets.find((t) => t.type === 'page').webSocketDebuggerUrl)
+const ws = new WebSocket(pageTarget.webSocketDebuggerUrl)
 await new Promise((r) => ws.addEventListener('open', r))
 let id = 0
 const pending = new Map()

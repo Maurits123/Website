@@ -64,7 +64,7 @@ Work through one phase per session, top to bottom. Tick the checkboxes and add a
 
 ## Phase 2: Retire the 3D console code and make the DUT row 2D
 
-- [ ] Done
+- [x] Done
 
 **Do.**
 - Delete `bench3d/ValidationConsoleScene.tsx` and `createOscilloscopeMaterial`. Move the GLSL file to `src/components/scope/` if that reads better.
@@ -153,3 +153,4 @@ Work through one phase per session, top to bottom. Tick the checkboxes and add a
 - 2026-12-27: Plan written. Found the cause of the old 3D screen bug: `RoundedBox` radius was larger than half the box height.
 - 2026-12-27: Direction changed: 2D oscilloscope, with 3D moved into a load-in intro. Old phases for fixing the 3D console were dropped.
 - 2026-12-27: Phase 1 done. The home-page panel is now a 2D oscilloscope: raw WebGL screen running the existing GLSL, CSS graphite bezel, HTML chapter keys and cleanroom switch. `evaluateByIndex` writes one result so the old X4000 warning is gone. Old 3D console files stay until phase 2.
+- 2026-12-27: Phase 2 done. Deleted the 3D console, cartridges, and three.js shader wrapper. DUT buttons now swap a 2D card under the scope: SVG line art for four artifacts, and front/back GLB renders of the NFC PCB with a CSS flip. Home page no longer imports `three` or `@react-three/*`.

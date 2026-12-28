@@ -12,6 +12,7 @@ import {
 import { useTheme } from '@/components/ThemeProvider'
 import { useBench } from '@/components/BenchContext'
 import ScopeScreen from '@/components/scope/ScopeScreen'
+import DutCard from '@/components/scope/DutCard'
 
 const SHADER_SHORT_PILLS: { mode: OscilloscopeMode; label: string }[] = [
   { mode: 0, label: 'DDR5 EYE' },
@@ -137,7 +138,7 @@ export default function ValidationBenchStage() {
         <div
           className="flex flex-wrap items-center gap-1"
           role="group"
-          aria-label="DUT Chuck Cartridge"
+          aria-label="Device under test"
         >
           <span className="mr-1 font-mono text-[10px] uppercase text-[var(--ink-muted)]">
             DUT:
@@ -165,7 +166,7 @@ export default function ValidationBenchStage() {
       {/* 2D Oscilloscope Viewport */}
       <div className="relative flex min-h-[340px] w-full flex-1 flex-col px-3 py-3 sm:min-h-[410px] sm:px-4">
         <div className="scope-bezel flex min-h-0 flex-1 flex-col">
-          <div className="scope-screen relative min-h-[220px] w-full flex-1 overflow-hidden">
+          <div className="scope-screen relative min-h-[180px] w-full flex-1 overflow-hidden">
             <ScopeScreen
               shaderMode={shaderMode}
               isCleanroom={isCleanroom}
@@ -202,6 +203,13 @@ export default function ValidationBenchStage() {
               </span>
             </div>
           </div>
+
+          <DutCard
+            activeDut={activeDut}
+            pcbFlipped={pcbFlipped}
+            reducedMotion={reducedMotion}
+            onFlipPcb={togglePcbFlip}
+          />
 
           <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
             <div
@@ -261,7 +269,7 @@ export default function ValidationBenchStage() {
         </div>
         <div>
           <div className="font-mono text-[9px] uppercase tracking-wider text-[var(--ink-muted)]">
-            ACTIVE CHUCK ARTIFACT
+            ACTIVE DUT
           </div>
           <div className="truncate font-mono text-xs font-medium" title={dutMeta.name}>
             {dutMeta.name}

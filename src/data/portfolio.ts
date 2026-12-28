@@ -286,6 +286,7 @@ export const DUT_METADATA: Record<
     substrate: string
     dimensions: string
     shaderMode: OscilloscopeMode
+    summary: string
   }
 > = {
   'ddr-module': {
@@ -295,6 +296,7 @@ export const DUT_METADATA: Record<
     substrate: '12-Layer Megtron-6 · Exposed Compute + 4× DRAM Stacks',
     dimensions: '42.0 × 34.0 × 3.8 mm',
     shaderMode: 0,
+    summary: '12-layer Megtron-6 module with an exposed compute die and four DRAM stacks.',
   },
   'business-card-pcb': {
     id: 'business-card-pcb',
@@ -303,6 +305,7 @@ export const DUT_METADATA: Record<
     substrate: 'Matte Black FR-4 ENIG · 3.16 µH Loop + Longhorn/Texas Art',
     dimensions: '85.60 × 53.98 × 1.61 mm',
     shaderMode: 1,
+    summary: 'Matte-black FR-4 NFC card with an ENIG loop antenna and ST25DV04K tag.',
   },
   'mems-probe': {
     id: 'mems-probe',
@@ -311,6 +314,7 @@ export const DUT_METADATA: Record<
     substrate: 'Anodized Transducer Bell · Piezo/MEMS Front-End PCB',
     dimensions: 'Ø 38.0 × 26.0 mm',
     shaderMode: 2,
+    summary: 'Anodized acoustic transducer probe for non-destructive Brix sensing.',
   },
   'sofa-minipc': {
     id: 'sofa-minipc',
@@ -319,6 +323,7 @@ export const DUT_METADATA: Record<
     substrate: 'CNC Gunmetal Enclosure · HDMI 2.1 + libcec Bridge',
     dimensions: '112 × 112 × 36 mm',
     shaderMode: 3,
+    summary: 'CNC gunmetal HDMI mini-PC running SofaOS with a libcec bridge.',
   },
   'dune-monograph': {
     id: 'dune-monograph',
@@ -327,6 +332,7 @@ export const DUT_METADATA: Record<
     substrate: 'Linen Spice-Ochre Hardcover · Foil Astrolabe Deboss',
     dimensions: '152 × 229 × 18 mm (42 pp.)',
     shaderMode: 4,
+    summary: 'Linen spice-ochre hardcover of the Plan II Dune thesis.',
   },
 }
 

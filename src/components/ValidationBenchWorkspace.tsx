@@ -32,7 +32,7 @@ import ThesisReader from './ThesisReader'
 import ContactBenchForm from './ContactBenchForm'
 
 const ValidationBenchStage = dynamic(
-  () => import('./bench3d/ValidationBenchStage'),
+  () => import('./scope/ValidationBenchStage'),
   {
     ssr: false,
     loading: () => (
@@ -447,7 +447,7 @@ export default function ValidationBenchWorkspace({
                           className="tactile-btn-secondary py-1.5 px-3 text-[11px]"
                         >
                           <Cpu className="h-3.5 w-3.5 text-bench-orange dark:text-bench-amber" />
-                          <span>{isMounted ? 'Mounted in Chuck' : 'Mount 3D DUT'}</span>
+                          <span>{isMounted ? 'Mounted on Bench' : 'Mount DUT'}</span>
                         </button>
                       </div>
 
