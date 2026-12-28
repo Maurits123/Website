@@ -134,6 +134,100 @@
     background-color: var(--surface-elevated);
     border-color: var(--border-hairline);
   }
+
+  .scope-focus:focus-visible,
+  .scope-screen-canvas:focus-visible {
+    outline: 2px solid var(--accent-orange);
+    outline-offset: 2px;
+  }
+
+  .scope-bezel {
+    border-radius: 1.15rem;
+    padding: 0.85rem 0.85rem 0.9rem;
+    background:
+      linear-gradient(180deg, #2a2d34 0%, #1b1d22 48%, #14161b 100%);
+    box-shadow:
+      0 1px 0 rgba(255, 255, 255, 0.12) inset,
+      0 -1px 0 rgba(0, 0, 0, 0.55) inset,
+      0 10px 22px -14px rgba(0, 0, 0, 0.55);
+  }
+
+  .dark .scope-bezel {
+    background:
+      linear-gradient(180deg, #232833 0%, #151922 50%, #0d1016 100%);
+  }
+
+  .scope-screen {
+    border-radius: 0.55rem;
+    background: #07090c;
+    touch-action: none;
+    box-shadow:
+      0 0 0 1px rgba(255, 255, 255, 0.06),
+      inset 0 0 0 2px #0a0c10,
+      inset 0 10px 18px rgba(0, 0, 0, 0.55);
+  }
+
+  .scope-key {
+    @apply inline-flex min-w-[2.6rem] items-center justify-center gap-1.5 rounded-md px-2 py-1.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-[#d7d2c8] transition-all active:translate-y-[1px];
+    background: linear-gradient(180deg, #3a3e48 0%, #252830 100%);
+    box-shadow:
+      0 1px 0 rgba(255, 255, 255, 0.12) inset,
+      0 2px 0 #0d0e12,
+      0 4px 8px -4px rgba(0, 0, 0, 0.55);
+  }
+
+  .scope-key-led {
+    width: 0.38rem;
+    height: 0.38rem;
+    border-radius: 9999px;
+    background: #4b5563;
+  }
+
+  .scope-key-active {
+    color: #1c1d21;
+    background: linear-gradient(180deg, #f0c14a 0%, #d9891a 100%);
+    box-shadow:
+      0 1px 0 rgba(255, 255, 255, 0.35) inset,
+      0 2px 0 #8a4b0d,
+      0 0 10px rgba(245, 158, 11, 0.35);
+  }
+
+  .scope-key-active .scope-key-led {
+    background: #fff7d6;
+    box-shadow: 0 0 6px #f59e0b;
+  }
+
+  .scope-switch {
+    @apply inline-flex items-center gap-2 rounded-md px-2.5 py-1.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-[#d7d2c8];
+    background: linear-gradient(180deg, #32363f 0%, #1f2229 100%);
+    box-shadow:
+      0 1px 0 rgba(255, 255, 255, 0.1) inset,
+      0 2px 0 #0d0e12;
+  }
+
+  .scope-switch-track {
+    position: relative;
+    display: inline-flex;
+    width: 1.7rem;
+    height: 0.95rem;
+    align-items: center;
+    border-radius: 9999px;
+    background: #0f1116;
+    padding: 0.12rem;
+  }
+
+  .scope-switch-knob {
+    width: 0.7rem;
+    height: 0.7rem;
+    border-radius: 9999px;
+    background: #c84b0f;
+    transition: transform 160ms ease;
+  }
+
+  .scope-switch-on .scope-switch-knob {
+    transform: translateX(0.72rem);
+    background: #38bdf8;
+  }
 }
 
 /* Custom subtle scrollbars for drawers & thesis reader */

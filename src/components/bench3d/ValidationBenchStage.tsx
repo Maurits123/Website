@@ -1,8 +1,6 @@
 'use client'
 
 import React, { useEffect, useState } from 'react'
-import { Canvas } from '@react-three/fiber'
-import { PerformanceMonitor } from '@react-three/drei'
 import { RotateCw } from 'lucide-react'
 import {
   BENCH_CHAPTERS,
@@ -13,7 +11,7 @@ import {
 } from '@/data/portfolio'
 import { useTheme } from '@/components/ThemeProvider'
 import { useBench } from '@/components/BenchContext'
-import ValidationConsoleScene from './ValidationConsoleScene'
+import ScopeScreen from '@/components/scope/ScopeScreen'
 
 const SHADER_SHORT_PILLS: { mode: OscilloscopeMode; label: string }[] = [
   { mode: 0, label: 'DDR5 EYE' },
@@ -31,19 +29,6 @@ const DUT_SHORT_PILLS: { id: DutCartridgeId; label: string }[] = [
   { id: 'dune-monograph', label: 'MONOGRAPH' },
 ]
 
-function detectWebGL(): boolean {
-  if (typeof window === 'undefined') return true
-  try {
-    const canvas = document.createElement('canvas')
-    return Boolean(
-      window.WebGL2RenderingContext &&
-        (canvas.getContext('webgl2') || canvas.getContext('webgl'))
-    )
-  } catch {
-    return false
-  }
-}
-
 export default function ValidationBenchStage() {
   const { isCleanroom, toggleMode } = useTheme()
   const {
@@ -53,21 +38,14 @@ export default function ValidationBenchStage() {
     setShaderMode,
     activeDut,
     inspectArtifact,
-    cycleDut,
     pcbFlipped,
     togglePcbFlip,
-    probeRef,
     probeReadoutCoords,
-    updateProbeCoords,
   } = useBench()
 
-  const [dpr, setDpr] = useState<number>(1.5)
   const [reducedMotion, setReducedMotion] = useState(false)
-  const [webglSupported, setWebglSupported] = useState(true)
 
   useEffect(() => {
-    setWebglSupported(detectWebGL())
-    setDpr(Math.min(2, window.devicePixelRatio || 1.5))
     const mq = window.matchMedia('(prefers-reduced-motion: reduce)')
     setReducedMotion(mq.matches)
     const handler = (e: MediaQueryListEvent) => setReducedMotion(e.matches)
@@ -106,7 +84,7 @@ export default function ValidationBenchStage() {
             <button
               type="button"
               onClick={togglePcbFlip}
-              className="inline-flex items-center gap-1 rounded border border-bench-orange/50 bg-bench-orange/10 px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-bench-orange transition-colors hover:bg-bench-orange hover:text-white dark:border-bench-amber/50 dark:bg-bench-amber/15 dark:text-bench-amber"
+              className="scope-focus inline-flex items-center gap-1 rounded border border-bench-orange/50 bg-bench-orange/10 px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-bench-orange transition-colors hover:bg-bench-orange hover:text-white dark:border-bench-amber/50 dark:bg-bench-amber/15 dark:text-bench-amber"
               title="Flip KiCad BusinessCardPCB between F.Cu and B.Cu"
             >
               <RotateCw className="h-2.5 w-2.5" />
@@ -119,7 +97,7 @@ export default function ValidationBenchStage() {
           <button
             type="button"
             onClick={toggleMode}
-            className="rounded border border-[var(--border-hairline)] bg-[var(--surface-elevated)] px-2 py-0.5 font-mono text-[10px] uppercase tracking-wider transition-colors hover:border-bench-orange"
+            className="scope-focus rounded border border-[var(--border-hairline)] bg-[var(--surface-elevated)] px-2 py-0.5 font-mono text-[10px] uppercase tracking-wider transition-colors hover:border-bench-orange"
             title="Flip physical Cleanroom / Daylight Studio switch"
           >
             {isCleanroom ? 'CLEANROOM ON' : 'STUDIO DAYLIGHT'}
@@ -144,7 +122,7 @@ export default function ValidationBenchStage() {
                 key={pill.mode}
                 type="button"
                 onClick={() => setShaderMode(pill.mode)}
-                className={`rounded px-2 py-0.5 font-mono text-[10px] uppercase transition-all ${
+                className={`scope-focus rounded px-2 py-0.5 font-mono text-[10px] uppercase transition-all ${
                   active
                     ? 'bg-bench-orange font-semibold text-white dark:bg-bench-amber dark:text-bench-obsidian'
                     : 'text-[var(--ink-secondary)] hover:bg-black/5 dark:hover:bg-white/5'
@@ -171,7 +149,7 @@ export default function ValidationBenchStage() {
                 key={pill.id}
                 type="button"
                 onClick={() => inspectArtifact(pill.id)}
-                className={`rounded px-1.5 py-0.5 font-mono text-[10px] uppercase transition-all ${
+                className={`scope-focus rounded px-1.5 py-0.5 font-mono text-[10px] uppercase transition-all ${
                   active
                     ? 'border border-bench-orange/60 bg-bench-orange/15 font-semibold text-bench-orange dark:border-bench-cyan/60 dark:bg-bench-cyan/15 dark:text-bench-cyan'
                     : 'text-[var(--ink-muted)] hover:text-[var(--ink-primary)]'
@@ -184,88 +162,84 @@ export default function ValidationBenchStage() {
         </div>
       </div>
 
-      {/* Center 3D WebGL Validation Bench Viewport */}
-      <div className="bench-grid-bg relative min-h-[340px] w-full flex-1 select-none sm:min-h-[410px]">
-        {webglSupported ? (
-          <Canvas
-            shadows
-            dpr={dpr}
-            frameloop="always"
-            camera={{ position: [0, 3.35, 3.85], fov: 34, near: 0.1, far: 30 }}
-            gl={{
-              antialias: true,
-              alpha: true,
-              preserveDrawingBuffer: true,
-              powerPreference: 'high-performance',
-            }}
-          >
-            <PerformanceMonitor
-              onDecline={() => setDpr(1)}
-              onIncline={() => setDpr(Math.min(2, window.devicePixelRatio || 1.5))}
-            />
-            <ValidationConsoleScene
-              activeChapter={activeChapter}
-              onSelectChapter={navigateToChapter}
+      {/* 2D Oscilloscope Viewport */}
+      <div className="relative flex min-h-[340px] w-full flex-1 flex-col px-3 py-3 sm:min-h-[410px] sm:px-4">
+        <div className="scope-bezel flex min-h-0 flex-1 flex-col">
+          <div className="scope-screen relative min-h-[220px] w-full flex-1 overflow-hidden">
+            <ScopeScreen
               shaderMode={shaderMode}
-              activeDut={activeDut}
-              onCycleDut={cycleDut}
-              pcbFlipped={pcbFlipped}
-              onTogglePcbFlip={togglePcbFlip}
               isCleanroom={isCleanroom}
-              onToggleCleanroom={toggleMode}
-              probeRef={probeRef}
-              onProbeMove={updateProbeCoords}
               reducedMotion={reducedMotion}
+              fallbackTitle={preset.title}
+              fallbackDetail={`${readout.primaryValue} · ${readout.secondaryValue}`}
             />
-          </Canvas>
-        ) : (
-          <div
-            className="flex h-full min-h-[340px] flex-col items-center justify-center p-6 text-center"
-            onMouseMove={(e) => {
-              const rect = e.currentTarget.getBoundingClientRect()
-              updateProbeCoords(
-                (e.clientX - rect.left) / rect.width,
-                1 - (e.clientY - rect.top) / rect.height
-              )
-            }}
-          >
-            <div className="paper-card max-w-md p-5 font-mono text-xs">
-              <p className="font-semibold uppercase text-bench-orange">{preset.title}</p>
-              <p className="mt-1 text-[var(--ink-secondary)]">{dutMeta.name}</p>
-              <p className="mt-2 text-[11px] text-[var(--ink-muted)]">
-                Interactive telemetry mode active ({readout.primaryValue} ·{' '}
-                {readout.secondaryValue})
-              </p>
+
+            <div className="pointer-events-none absolute left-3 top-3 flex max-w-[70%] flex-col gap-1">
+              <span className="rounded bg-black/65 px-2 py-0.5 font-mono text-[10px] tracking-wider text-amber-400 backdrop-blur-sm">
+                {preset.channelA}
+              </span>
+              <span className="rounded bg-black/65 px-2 py-0.5 font-mono text-[10px] tracking-wider text-sky-300 backdrop-blur-sm">
+                {preset.channelB}
+              </span>
+              <span className="rounded bg-black/65 px-2 py-0.5 font-mono text-[10px] tracking-wider text-emerald-300 backdrop-blur-sm sm:hidden">
+                {dutMeta.partNumber}
+              </span>
+            </div>
+
+            <div className="pointer-events-none absolute right-3 top-3 hidden text-right sm:block">
+              <span className="rounded bg-black/65 px-2 py-0.5 font-mono text-[10px] tracking-wider text-emerald-300 backdrop-blur-sm">
+                {dutMeta.partNumber}
+              </span>
+            </div>
+
+            <div className="pointer-events-none absolute bottom-2.5 left-3 right-3 flex items-center justify-between font-mono text-[10px] text-[var(--ink-muted)]">
+              <span className="rounded bg-[var(--surface-elevated)]/85 px-2 py-0.5 backdrop-blur-sm">
+                PROBE X:{(probeReadoutCoords.x * 100).toFixed(0)}% Y:
+                {(probeReadoutCoords.y * 100).toFixed(0)}%
+              </span>
+              <span className="hidden rounded bg-[var(--surface-elevated)]/85 px-2 py-0.5 backdrop-blur-sm sm:inline">
+                MOVE POINTER TO PROBE · ARROW KEYS NUDGE · KEYS SELECT CHAPTER
+              </span>
             </div>
           </div>
-        )}
 
-        {/* Subtle Floating Corner Reticle Labels */}
-        <div className="pointer-events-none absolute left-3 top-3 flex flex-col gap-1">
-          <span className="rounded bg-black/65 px-2 py-0.5 font-mono text-[10px] tracking-wider text-amber-400 backdrop-blur-sm">
-            {preset.channelA}
-          </span>
-          <span className="rounded bg-black/65 px-2 py-0.5 font-mono text-[10px] tracking-wider text-sky-300 backdrop-blur-sm">
-            {preset.channelB}
-          </span>
-        </div>
+          <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
+            <div
+              className="flex flex-wrap items-center gap-1.5"
+              role="group"
+              aria-label="Chapter keys"
+            >
+              {BENCH_CHAPTERS.map((chap) => {
+                const active = activeChapter === chap.id
+                return (
+                  <button
+                    key={chap.id}
+                    type="button"
+                    onClick={() => navigateToChapter(chap.id)}
+                    aria-pressed={active}
+                    className={`scope-key scope-focus ${active ? 'scope-key-active' : ''}`}
+                  >
+                    <span className="scope-key-led" aria-hidden="true" />
+                    <span>{chap.code}</span>
+                    <span className="hidden sm:inline">{chap.shortLabel}</span>
+                  </button>
+                )
+              })}
+            </div>
 
-        <div className="pointer-events-none absolute right-3 top-3 text-right">
-          <span className="rounded bg-black/65 px-2 py-0.5 font-mono text-[10px] tracking-wider text-emerald-300 backdrop-blur-sm">
-            {dutMeta.partNumber}
-          </span>
-        </div>
-
-        <div className="pointer-events-none absolute bottom-2.5 left-3 right-3 flex items-center justify-between font-mono text-[10px] text-[var(--ink-muted)]">
-          <span className="rounded bg-[var(--surface-elevated)]/85 px-2 py-0.5 backdrop-blur-sm">
-            PROBE X:{(probeReadoutCoords.x * 100).toFixed(0)}% Y:
-            {(probeReadoutCoords.y * 100).toFixed(0)}%
-          </span>
-          <span className="hidden rounded bg-[var(--surface-elevated)]/85 px-2 py-0.5 backdrop-blur-sm sm:inline">
-            {activeDut === 'business-card-pcb'
-              ? 'CLICK KICAD PCB TO FLIP FRONT/BACK · MOVE TO PROBE S11'
-              : 'MOVE POINTER TO PROBE · CLICK KNOB / KEYS / DUT / SWITCH'}
-          </span>
+            <button
+              type="button"
+              onClick={toggleMode}
+              aria-pressed={isCleanroom}
+              className={`scope-switch scope-focus ${isCleanroom ? 'scope-switch-on' : ''}`}
+              title="Flip physical Cleanroom / Daylight Studio switch"
+            >
+              <span className="scope-switch-track" aria-hidden="true">
+                <span className="scope-switch-knob" />
+              </span>
+              <span>{isCleanroom ? 'CLEANROOM' : 'DAYLIGHT'}</span>
+            </button>
+          </div>
         </div>
       </div>
 

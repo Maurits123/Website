@@ -39,7 +39,7 @@ const ValidationBenchStage = dynamic(
       <div className="instrument-panel flex h-full min-h-[460px] flex-col items-center justify-center p-8 text-center">
         <div className="h-8 w-8 animate-spin rounded-full border-2 border-bench-orange border-t-transparent" />
         <p className="mt-4 font-mono text-xs uppercase tracking-wider text-[var(--ink-secondary)]">
-          Initializing 3D Validation Console & GLSL Oscilloscope...
+          Initializing 2D Oscilloscope & GLSL Signal Trace...
         </p>
         <p className="mt-1 font-mono text-[11px] text-[var(--ink-muted)]">
           Calibrating DDR5 Eye · 13.56 MHz S11 · KiCad BusinessCardPCB
@@ -63,7 +63,7 @@ export default function ValidationBenchWorkspace({
     setIsResumeOpen,
   } = useBench()
 
-  // Synchronize left editorial scroll position -> 3D Rotary Encoder + DUT + GLSL Shader
+  // Synchronize left editorial scroll position -> chapter keys + DUT + GLSL Shader
   useEffect(() => {
     const chapterIds: ChapterId[] = BENCH_CHAPTERS.map((c) => c.id)
     const elements = chapterIds
@@ -96,7 +96,7 @@ export default function ValidationBenchWorkspace({
     <div className="mx-auto max-w-[1520px] px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
       <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-start">
         {/* ================================================================
-            MOBILE / TABLET TOP 3D CONSOLE PREVIEW (Sticky on Desktop Right)
+            MOBILE / TABLET TOP OSCILLOSCOPE (Sticky on Desktop Right)
            ================================================================ */}
         <div className="order-1 lg:order-2 lg:sticky lg:top-[5.0rem] lg:col-span-6 lg:h-[calc(100vh-6.25rem)]">
           <ValidationBenchStage />
