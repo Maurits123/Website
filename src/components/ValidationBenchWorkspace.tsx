@@ -109,7 +109,7 @@ export default function ValidationBenchWorkspace({
           {/* --------------------------------------------------------------
               CHAPTER 01 // PROFILE & HERO STAGE
              -------------------------------------------------------------- */}
-          <section id="chapter-profile" className="scroll-mt-24 space-y-6 pt-1">
+          <section id="chapter-profile" data-intro-stagger className="scroll-mt-24 space-y-6 pt-1">
             <div className="flex flex-wrap items-center gap-2">
               <span className="inline-flex items-center gap-1.5 rounded-md border border-bench-orange/40 bg-bench-orange/10 px-2.5 py-1 font-mono text-[11px] font-semibold uppercase tracking-wider text-bench-orange dark:border-bench-amber/40 dark:bg-bench-amber/15 dark:text-bench-amber">
                 <span className="h-1.5 w-1.5 rounded-full bg-current" />

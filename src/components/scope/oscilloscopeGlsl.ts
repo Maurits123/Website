@@ -19,6 +19,7 @@ export const OSCILLOSCOPE_FRAGMENT_SHADER = /* glsl */ `
   uniform float uMix;
   uniform vec2 uPointer;
   uniform float uCleanroom;
+  uniform float uHandoff;
 
   float fastTanh(float v) {
     float c = clamp(v, -8.0, 8.0);
@@ -94,7 +95,8 @@ export const OSCILLOSCOPE_FRAGMENT_SHADER = /* glsl */ `
 
     float dipDepth = 0.68 - abs(ptr.x - 0.5) * 0.18;
     float ripple = 0.014 * sin(uv.x * 38.0 - t * 2.2);
-    float s11Curve = 0.82 - dipDepth / (1.0 + dx * dx) + ripple;
+    float s11Curve = mix(0.82 - dipDepth / (1.0 + dx * dx) + ripple, 0.5, uHandoff);
+    float live = 1.0 - uHandoff;
 
     float mainTrace = traceLine(uv.y - s11Curve, 0.016);
 
@@ -114,8 +116,8 @@ export const OSCILLOSCOPE_FRAGMENT_SHADER = /* glsl */ `
     }
 
     vec3 outCol = colPrimary * mainTrace * 1.25;
-    outCol += colSecondary * (threshLine + rings);
-    outCol += colPass * marker * 1.3;
+    outCol += colSecondary * (threshLine + rings) * live;
+    outCol += colPass * marker * 1.3 * live;
     return outCol;
   }
 
@@ -292,12 +294,15 @@ export const OSCILLOSCOPE_FRAGMENT_SHADER = /* glsl */ `
     vec3 sigPrev = evaluateByIndex(uPrevMode, vUv, uPointer, uTime, colPrimary, colSecondary, colPass);
     vec3 sigCurr = evaluateByIndex(uMode, vUv, uPointer, uTime, colPrimary, colSecondary, colPass);
     vec3 sig = mix(sigPrev, sigCurr, clamp(uMix, 0.0, 1.0));
+    if (uHandoff > 0.0 && abs(uMode - 1.0) > 0.5) {
+      sig = mix(sig, colPrimary * traceLine(vUv.y - 0.5, 0.016) * 1.25, uHandoff);
+    }
     color += sig;
 
     float cursorV = smoothstep(0.0035, 0.0008, abs(vUv.x - uPointer.x)) * step(0.55, fract(vUv.y * 36.0));
     float cursorH = smoothstep(0.0045, 0.0010, abs(vUv.y - uPointer.y)) * step(0.55, fract(vUv.x * 44.0));
     float probeDot = smoothstep(0.016, 0.005, length((vUv - uPointer) * vec2(1.45, 1.0)));
-    color += mix(colOrange, colCyan, uCleanroom) * (cursorV * 0.42 + cursorH * 0.42 + probeDot * 0.95);
+    color += mix(colOrange, colCyan, uCleanroom) * (cursorV * 0.42 + cursorH * 0.42 + probeDot * 0.95) * (1.0 - uHandoff);
 
     float scanline = 0.97 + 0.03 * sin(vUv.y * 260.0);
     color *= scanline;

@@ -108,7 +108,7 @@ Work through one phase per session, top to bottom. Tick the checkboxes and add a
 
 ## Phase 4: Wire the intro into the home page
 
-- [ ] Done
+- [x] Done
 
 **Do.**
 - Mount the approved intro from `ValidationBenchWorkspace.tsx` (or `layout.tsx` if it should play on any first page visit; ask the user) as a dynamic, client-only overlay.
@@ -155,3 +155,4 @@ Work through one phase per session, top to bottom. Tick the checkboxes and add a
 - 2026-12-27: Phase 1 done. The home-page panel is now a 2D oscilloscope: raw WebGL screen running the existing GLSL, CSS graphite bezel, HTML chapter keys and cleanroom switch. `evaluateByIndex` writes one result so the old X4000 warning is gone. Old 3D console files stay until phase 2.
 - 2026-12-27: Phase 2 done. Deleted the 3D console, cartridges, and three.js shader wrapper. DUT buttons now swap a 2D card under the scope: SVG line art for four artifacts, and front/back GLB renders of the NFC PCB with a CSS flip. Home page no longer imports `three` or `@react-three/*`.
 - 2026-12-28: Phase 3 done. The user approved the "from silicon to signal" intro prototype on `/intro-lab`.
+- 2026-12-28: Phase 4 done. The intro plays once per session on whichever page a visitor opens first. On the home page its trace lands on the scope and unfolds into the 13.56 MHz S11 curve; on other pages it settles under the header. Replay power-on is in the footer. Removed `/intro-lab`.

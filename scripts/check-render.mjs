@@ -70,7 +70,11 @@ const navStart = Date.now()
 await send('Page.navigate', { url })
 for (const t of frameTimes) {
   await sleep(Math.max(0, navStart + t - Date.now()))
-  const frame = await send('Page.captureScreenshot', { format: 'jpeg', quality: 85 })
+  let frame = await send('Page.captureScreenshot', { format: 'jpeg', quality: 85 })
+  for (let i = 0; i < 10 && !frame.result?.data; i++) {
+    await sleep(100)
+    frame = await send('Page.captureScreenshot', { format: 'jpeg', quality: 85 })
+  }
   writeFileSync(join(outDir, `${label}-t${t}.jpg`), Buffer.from(frame.result.data, 'base64'))
 }
 await sleep(Math.max(0, navStart + 15000 - Date.now()))

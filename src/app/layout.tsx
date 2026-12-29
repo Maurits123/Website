@@ -7,6 +7,8 @@ import Header from '@/components/Header'
 import Footer from '@/components/Footer'
 import ProjectDrawer from '@/components/ProjectDrawer'
 import ResumeModal from '@/components/ResumeModal'
+import IntroHost from '@/components/intro/IntroHost'
+import { INTRO_BOOT_SCRIPT } from '@/components/intro/introSession'
 import { PROFILE } from '@/data/portfolio'
 
 const spaceGrotesk = Space_Grotesk({
@@ -81,6 +83,9 @@ export default function RootLayout({
       className={`${spaceGrotesk.variable} ${plexMono.variable} ${fraunces.variable}`}
       suppressHydrationWarning
     >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: INTRO_BOOT_SCRIPT }} />
+      </head>
       <body className="flex min-h-screen flex-col font-sans antialiased">
         <ThemeProvider>
           <BenchProvider>
@@ -89,6 +94,7 @@ export default function RootLayout({
             <Footer />
             <ProjectDrawer />
             <ResumeModal />
+            <IntroHost />
           </BenchProvider>
         </ThemeProvider>
       </body>

@@ -323,6 +323,24 @@
   }
 }
 
+/* Covers the page until the power-on intro mounts; releases itself if scripts fail. */
+html[data-intro='pending'] body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 79;
+  background: #07090c;
+  pointer-events: none;
+  animation: intro-cover-release 0.3s ease 6s forwards;
+}
+
+@keyframes intro-cover-release {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+
 /* Custom subtle scrollbars for drawers & thesis reader */
 ::-webkit-scrollbar {
   width: 8px;

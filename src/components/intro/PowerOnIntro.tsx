@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useCallback, useEffect, useRef, useState } from 'react'
+import React, { useCallback, useEffect, useRef } from 'react'
 import * as THREE from 'three'
 import { useGLTF } from '@react-three/drei'
 import IntroCanvas from './IntroCanvas'
@@ -8,16 +8,22 @@ import type { IntroSyncState } from './IntroScene'
 import {
   INTRO_CAPTION,
   PCB_GLB_PATH,
-  detectWebGL,
   introDuration,
-  isPhoneViewport,
+  lerp,
   smoothstep,
   storyTime,
 } from './introTimeline'
 
 interface PowerOnIntroProps {
-  onFinished?: () => void
+  phone: boolean
+  onMounted: () => void
+  onHandoff: () => void
+  onScopeHold: (hold: number) => void
+  onFinished: (played: boolean) => void
 }
+
+const SLOW_GLB_MS = 1500
+const SKIP_FADE = 0.28
 
 function projectToScreen(
   world: THREE.Vector3,
@@ -33,268 +39,290 @@ function projectToScreen(
   }
 }
 
-function drawGlowLine(
+function drawGlowPath(
   ctx: CanvasRenderingContext2D,
-  x0: number,
-  y0: number,
-  x1: number,
-  y1: number,
+  points: [number, number][],
   width: number,
   alpha: number
 ) {
+  if (alpha <= 0.01) return
   ctx.save()
   ctx.globalCompositeOperation = 'lighter'
   ctx.lineCap = 'round'
-  ctx.strokeStyle = `rgba(245, 158, 11, ${0.18 * alpha})`
-  ctx.lineWidth = width * 5.5
+  ctx.lineJoin = 'round'
   ctx.beginPath()
-  ctx.moveTo(x0, y0)
-  ctx.lineTo(x1, y1)
-  ctx.stroke()
-  ctx.strokeStyle = `rgba(255, 196, 92, ${0.55 * alpha})`
-  ctx.lineWidth = width * 2.2
-  ctx.beginPath()
-  ctx.moveTo(x0, y0)
-  ctx.lineTo(x1, y1)
-  ctx.stroke()
-  ctx.strokeStyle = `rgba(255, 244, 214, ${0.95 * alpha})`
-  ctx.lineWidth = width
-  ctx.beginPath()
-  ctx.moveTo(x0, y0)
-  ctx.lineTo(x1, y1)
-  ctx.stroke()
+  points.forEach(([x, y], i) => (i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y)))
+  const layers: [string, number][] = [
+    [`rgba(245, 158, 11, ${0.16 * alpha})`, width * 5],
+    [`rgba(255, 196, 92, ${0.5 * alpha})`, width * 2.2],
+    [`rgba(255, 244, 214, ${0.95 * alpha})`, width],
+  ]
+  for (const [style, lineWidth] of layers) {
+    ctx.strokeStyle = style
+    ctx.lineWidth = lineWidth
+    ctx.stroke()
+  }
   ctx.restore()
 }
 
-export default function PowerOnIntro({ onFinished }: PowerOnIntroProps) {
-  const [phone, setPhone] = useState(false)
-  const [visible, setVisible] = useState(true)
-  const [canvasReady, setCanvasReady] = useState(false)
-  const [caption, setCaption] = useState('')
-  const [skipVisible, setSkipVisible] = useState(true)
-  const overlayRef = useRef<HTMLDivElement>(null)
+function traceTarget(w: number, h: number) {
+  const scope = document.querySelector('.scope-screen')
+  const rect = scope?.getBoundingClientRect()
+  if (rect && rect.width > 0 && rect.bottom > 0 && rect.top < h) {
+    return {
+      x0: rect.left + 2,
+      x1: rect.right - 2,
+      y: rect.top + rect.height * 0.5,
+      onScope: true,
+    }
+  }
+  // Pages without the scope: settle the trace along the header's lower edge.
+  const header = document.querySelector('header')?.getBoundingClientRect()
+  return {
+    x0: w * 0.08,
+    x1: w * 0.92,
+    y: header ? header.bottom : h * 0.42,
+    onScope: false,
+  }
+}
+
+export default function PowerOnIntro({
+  phone,
+  onMounted,
+  onHandoff,
+  onScopeHold,
+  onFinished,
+}: PowerOnIntroProps) {
+  const rootRef = useRef<HTMLDivElement>(null)
+  const backdropRef = useRef<HTMLDivElement>(null)
+  const sceneRef = useRef<HTMLDivElement>(null)
+  const captionRef = useRef<HTMLParagraphElement>(null)
+  const captionTextRef = useRef<HTMLSpanElement>(null)
   const traceRef = useRef<HTMLCanvasElement>(null)
+  const skipButtonRef = useRef<HTMLButtonElement>(null)
   const timeRef = useRef(0)
-  const startRef = useRef<number | null>(null)
   const finishedRef = useRef(false)
-  const skipRef = useRef(false)
+  const skipAtRef = useRef<number | null>(null)
   const boardReadyRef = useRef(false)
-  const boardReadyAtRef = useRef<number | null>(null)
+  const slowTimerRef = useRef<number | null>(null)
   const syncRef = useRef<IntroSyncState>({
     pulseWorld: new THREE.Vector3(),
     leaveOrigin: new THREE.Vector3(),
     camera: null,
   })
 
-  const finish = useCallback(() => {
-    if (finishedRef.current) return
-    finishedRef.current = true
-    setVisible(false)
-    onFinished?.()
-  }, [onFinished])
+  const finish = useCallback(
+    (played: boolean) => {
+      if (finishedRef.current) return
+      finishedRef.current = true
+      onFinished(played)
+    },
+    [onFinished]
+  )
 
   const skip = useCallback(() => {
-    skipRef.current = true
-  }, [])
+    if (!boardReadyRef.current) {
+      finish(false)
+      return
+    }
+    if (skipAtRef.current == null) skipAtRef.current = performance.now()
+  }, [finish])
 
   const onBoardReady = useCallback(() => {
     boardReadyRef.current = true
-    boardReadyAtRef.current = performance.now()
   }, [])
 
+  const onCanvasReady = useCallback(() => {
+    if (slowTimerRef.current != null) return
+    slowTimerRef.current = window.setTimeout(() => {
+      if (!boardReadyRef.current) finish(false)
+    }, SLOW_GLB_MS)
+  }, [finish])
+
   useEffect(() => {
-    setPhone(isPhoneViewport())
     useGLTF.preload(PCB_GLB_PATH)
-    if (!detectWebGL()) {
-      finish()
-      return
+    onMounted()
+    const guard = window.setTimeout(() => {
+      if (!boardReadyRef.current) finish(false)
+    }, 4000)
+    return () => {
+      window.clearTimeout(guard)
+      if (slowTimerRef.current != null) window.clearTimeout(slowTimerRef.current)
+      slowTimerRef.current = null
     }
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      finish()
-      return
-    }
-
-    if (!canvasReady) return
-
-    const slowTimer = window.setTimeout(() => {
-      if (!boardReadyRef.current) finish()
-    }, 1500)
-
-    return () => window.clearTimeout(slowTimer)
-  }, [canvasReady, finish])
+  }, [finish, onMounted])
 
   useEffect(() => {
-    if (!visible) return
-
-    const onKey = () => skip()
+    const mountedAt = performance.now()
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Tab') return
+      skip()
+    }
     const onPointer = (event: Event) => {
       const target = event.target as HTMLElement | null
       if (target?.closest('[data-intro-skip]')) return
       skip()
     }
-    const onScroll = () => skip()
+    const onScroll = () => {
+      // Ignore the layout settling right after mount or replay.
+      if (performance.now() - mountedAt > 250) skip()
+    }
 
     window.addEventListener('keydown', onKey)
     window.addEventListener('pointerdown', onPointer)
     window.addEventListener('wheel', onScroll, { passive: true })
+    window.addEventListener('touchmove', onScroll, { passive: true })
     window.addEventListener('scroll', onScroll, { passive: true })
     return () => {
       window.removeEventListener('keydown', onKey)
       window.removeEventListener('pointerdown', onPointer)
       window.removeEventListener('wheel', onScroll)
+      window.removeEventListener('touchmove', onScroll)
       window.removeEventListener('scroll', onScroll)
     }
-  }, [skip, visible])
+  }, [skip])
 
   useEffect(() => {
-    if (!visible) return
     let frame = 0
+    let start: number | null = null
+    let handedOff = false
+    let typed = -1
+    const duration = introDuration(phone)
 
     const tick = (now: number) => {
-      if (!boardReadyRef.current) {
-        frame = window.requestAnimationFrame(tick)
-        return
-      }
-      if (startRef.current == null) startRef.current = now
-      const phoneNow = isPhoneViewport()
-      const duration = introDuration(phoneNow)
-      let elapsed = (now - startRef.current) / 1000
+      frame = window.requestAnimationFrame(tick)
+      if (!boardReadyRef.current || finishedRef.current) return
+      if (start == null) start = now
+      const elapsed = (now - start) / 1000
+      const t = storyTime(Math.min(elapsed, duration), phone)
+      timeRef.current = t
 
-      if (skipRef.current) {
-        elapsed = Math.max(elapsed, duration - 0.28)
-        if (startRef.current != null) {
-          startRef.current = now - elapsed * 1000
-        }
+      const chars = Math.floor(INTRO_CAPTION.length * smoothstep(0.12, 0.74, t))
+      if (chars !== typed && captionTextRef.current) {
+        typed = chars
+        captionTextRef.current.textContent = INTRO_CAPTION.slice(0, chars)
       }
 
-      timeRef.current = storyTime(Math.min(elapsed, duration), phoneNow)
-      const t = timeRef.current
-
-      const typed = Math.floor(
-        INTRO_CAPTION.length * smoothstep(0.12, 0.74, t)
-      )
-      setCaption(INTRO_CAPTION.slice(0, typed))
-
-      const overlay = overlayRef.current
-      if (overlay) {
-        const dissolve = skipRef.current
-          ? smoothstep(duration - 0.28, duration, elapsed)
-          : smoothstep(3.4, 4.0, t)
-        overlay.style.opacity = String(1 - dissolve)
+      let skipFade = 0
+      if (skipAtRef.current != null) {
+        skipFade = smoothstep(0, SKIP_FADE, (now - skipAtRef.current) / 1000)
+        if (rootRef.current) rootRef.current.style.opacity = String(1 - skipFade)
       }
+
+      const dissolve = smoothstep(3.4, 3.85, t)
+      if (!handedOff && (t >= 3.4 || skipAtRef.current != null)) {
+        handedOff = true
+        onHandoff()
+      }
+      if (backdropRef.current) backdropRef.current.style.opacity = String(1 - dissolve)
+      if (skipButtonRef.current) skipButtonRef.current.style.opacity = String(1 - smoothstep(3.2, 3.45, t))
+      if (sceneRef.current) {
+        const sceneIn = smoothstep(0.02, 0.5, t)
+        const sceneOut = 1 - smoothstep(2.5, 3.2, t)
+        sceneRef.current.style.opacity = String(sceneIn * sceneOut)
+      }
+      if (captionRef.current) {
+        captionRef.current.style.opacity = String(1 - smoothstep(3.0, 3.35, t))
+      }
+
+      const hold = (1 - smoothstep(3.62, 4.0, t)) * (1 - skipFade)
+      onScopeHold(hold)
 
       const canvas = traceRef.current
-      if (canvas) {
-        const dpr = Math.min(window.devicePixelRatio || 1, phoneNow ? 1.5 : 2)
+      const ctx = canvas?.getContext('2d')
+      if (canvas && ctx) {
+        const dpr = Math.min(window.devicePixelRatio || 1, phone ? 1.5 : 2)
         const w = window.innerWidth
         const h = window.innerHeight
         if (canvas.width !== Math.floor(w * dpr) || canvas.height !== Math.floor(h * dpr)) {
           canvas.width = Math.floor(w * dpr)
           canvas.height = Math.floor(h * dpr)
-          canvas.style.width = `${w}px`
-          canvas.style.height = `${h}px`
         }
-        const ctx = canvas.getContext('2d')
-        if (ctx) {
-          ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
-          ctx.clearRect(0, 0, w, h)
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
+        ctx.clearRect(0, 0, w, h)
 
-          const leave = smoothstep(2.18, 2.42, t)
-          const flatten = smoothstep(2.42, 3.02, t)
-          const slide = smoothstep(2.96, 3.32, t)
-          const streakFade = 1 - smoothstep(3.18, 3.42, t)
-          const fade = 1 - smoothstep(3.78, 3.98, t)
-          const alpha = leave * fade
+        const leave = smoothstep(2.18, 2.5, t)
+        if (leave > 0.01 && syncRef.current.camera) {
+          const target = traceTarget(w, h)
+          const origin =
+            projectToScreen(syncRef.current.leaveOrigin, syncRef.current.camera, w, h) ?? {
+              x: w * 0.5,
+              y: h * 0.55,
+            }
+          const flatten = smoothstep(2.42, 3.0, t)
+          const slide = smoothstep(2.9, 3.36, t)
+          const fade = target.onScope
+            ? 1 - smoothstep(3.5, 3.78, t)
+            : 1 - smoothstep(3.45, 3.9, t)
 
-          if (alpha > 0.01 && syncRef.current.camera) {
-            const origin =
-              projectToScreen(
-                syncRef.current.leaveOrigin,
-                syncRef.current.camera,
-                w,
-                h
-              ) ?? { x: w * 0.5, y: h * 0.55 }
+          const headX = lerp(origin.x, w * 0.5, leave)
+          const headY = lerp(origin.y, h * 0.48, leave)
+          const span = Math.min(w * 0.3, 300) * flatten
+          const flatY = lerp(headY, target.y, flatten * 0.6)
+          const y = lerp(flatY, target.y, slide)
+          const x0 = lerp(headX - span * 0.5, target.x0, slide)
+          const x1 = lerp(headX + span * 0.5, target.x1, slide)
 
-            const scope = document.querySelector('.scope-screen')
-            const rect = scope?.getBoundingClientRect()
-            const targetY = rect ? rect.top + rect.height * 0.5 : h * 0.42
-            const targetX0 = rect ? rect.left + rect.width * 0.08 : w * 0.18
-            const targetX1 = rect ? rect.right - rect.width * 0.08 : w * 0.82
-
-            const streakX = origin.x + (w * 0.5 - origin.x) * leave
-            const streakY = origin.y + (h * 0.48 - origin.y) * leave
-            const midX0 = streakX - 40
-            const midX1 = streakX + 40 + flatten * Math.min(w * 0.28, 280)
-            const yFlat = streakY + (targetY - streakY) * flatten
-            const x0 = midX0 + (targetX0 - midX0) * slide
-            const x1 = midX1 + (targetX1 - midX1) * slide
-            const y = yFlat + (targetY - yFlat) * slide
-
-            drawGlowLine(
-              ctx,
-              origin.x,
-              origin.y,
-              streakX,
-              streakY,
-              2.2,
-              alpha * streakFade
-            )
-            drawGlowLine(ctx, x0, y, x1, y, 2.4, alpha * flatten)
-          }
+          // The tail follows the head off the board and merges into the trace.
+          const tail = smoothstep(2.55, 3.1, t)
+          const tailX = lerp(origin.x, x0, tail)
+          const tailY = lerp(origin.y, y, tail)
+          drawGlowPath(
+            ctx,
+            [
+              [tailX, tailY],
+              [x0, y],
+              [x1, y],
+            ],
+            2.3,
+            Math.min(1, leave * 2) * fade
+          )
         }
       }
 
-      if (elapsed >= duration) {
-        setSkipVisible(false)
-        finish()
-        return
+      if (elapsed >= duration || skipFade >= 1) {
+        window.cancelAnimationFrame(frame)
+        finish(true)
       }
-
-      frame = window.requestAnimationFrame(tick)
     }
 
     frame = window.requestAnimationFrame(tick)
     return () => window.cancelAnimationFrame(frame)
-  }, [finish, visible])
-
-  if (!visible) return null
+  }, [finish, onHandoff, onScopeHold, phone])
 
   return (
-    <div
-      ref={overlayRef}
-      className="pointer-events-none fixed inset-0 z-[80] bg-[#07090c]"
-      style={{ opacity: 1 }}
-    >
+    <div ref={rootRef} data-intro-overlay className="pointer-events-none fixed inset-0 z-[80]">
       <div className="absolute inset-0" aria-hidden="true">
-        <IntroCanvas
-          timeRef={timeRef}
-          syncRef={syncRef}
-          phone={phone}
-          onBoardReady={onBoardReady}
-          onCanvasReady={() => setCanvasReady(true)}
-        />
-        <canvas
-          ref={traceRef}
-          className="pointer-events-none absolute inset-0"
-        />
-        <div className="pointer-events-none absolute inset-x-0 bottom-[12%] flex justify-center px-6">
-          <p className="font-mono text-[11px] uppercase tracking-[0.22em] text-[#f6c56b] sm:text-xs">
-            {caption}
+        <div ref={backdropRef} className="absolute inset-0 bg-[#07090c]">
+          <div ref={sceneRef} className="absolute inset-0" style={{ opacity: 0 }}>
+            <IntroCanvas
+              timeRef={timeRef}
+              syncRef={syncRef}
+              phone={phone}
+              onBoardReady={onBoardReady}
+              onCanvasReady={onCanvasReady}
+            />
+          </div>
+          <p
+            ref={captionRef}
+            className="absolute inset-x-0 bottom-[12%] px-6 text-center font-mono text-[11px] uppercase tracking-[0.22em] text-[#f6c56b] sm:text-xs"
+          >
+            <span ref={captionTextRef} />
             <span className="ml-0.5 inline-block h-3 w-[0.45em] animate-pulse bg-[#f6c56b] align-middle" />
           </p>
         </div>
+        <canvas ref={traceRef} className="absolute inset-0 h-full w-full" />
       </div>
 
-      {skipVisible && (
-        <button
-          type="button"
-          data-intro-skip
-          onClick={skip}
-          className="pointer-events-auto absolute right-4 top-4 z-10 rounded-md border border-white/20 bg-black/45 px-3 py-1.5 font-mono text-[11px] uppercase tracking-wider text-[#f2efe9] backdrop-blur-sm hover:border-[#f59e0b] hover:text-[#f59e0b] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f59e0b]"
-        >
-          Skip
-        </button>
-      )}
+      <button
+        ref={skipButtonRef}
+        type="button"
+        data-intro-skip
+        onClick={skip}
+        className="pointer-events-auto absolute right-4 top-4 z-10 rounded-md border border-white/20 bg-black/45 px-3 py-1.5 font-mono text-[11px] uppercase tracking-wider text-[#f2efe9] backdrop-blur-sm hover:border-[#f59e0b] hover:text-[#f59e0b] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f59e0b]"
+      >
+        Skip
+      </button>
     </div>
   )
 }

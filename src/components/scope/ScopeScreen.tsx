@@ -23,6 +23,7 @@ interface ScopeUniforms {
   uMix: WebGLUniformLocation | null
   uPointer: WebGLUniformLocation | null
   uCleanroom: WebGLUniformLocation | null
+  uHandoff: WebGLUniformLocation | null
 }
 
 function detectWebGL(): boolean {
@@ -166,7 +167,7 @@ export default function ScopeScreen({
   fallbackTitle,
   fallbackDetail,
 }: ScopeScreenProps) {
-  const { probeRef, updateProbeCoords } = useBench()
+  const { probeRef, updateProbeCoords, scopeHandoffRef } = useBench()
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const wrapRef = useRef<HTMLDivElement>(null)
   const [renderer, setRenderer] = useState<'webgl' | 'fallback'>('webgl')
@@ -225,6 +226,7 @@ export default function ScopeScreen({
       uMix: gl.getUniformLocation(program, 'uMix'),
       uPointer: gl.getUniformLocation(program, 'uPointer'),
       uCleanroom: gl.getUniformLocation(program, 'uCleanroom'),
+      uHandoff: gl.getUniformLocation(program, 'uHandoff'),
     }
 
     gl.useProgram(program)
@@ -284,6 +286,7 @@ export default function ScopeScreen({
       gl.uniform1f(uniforms.uMix, mix)
       gl.uniform2f(uniforms.uPointer, pointerX, pointerY)
       gl.uniform1f(uniforms.uCleanroom, cleanroom)
+      gl.uniform1f(uniforms.uHandoff, scopeHandoffRef.current)
       gl.drawArrays(gl.TRIANGLES, 0, 3)
     }
 
@@ -350,7 +353,7 @@ export default function ScopeScreen({
         lose?.loseContext()
       }
     }
-  }, [probeRef, renderer])
+  }, [probeRef, renderer, scopeHandoffRef])
 
   useEffect(() => {
     if (renderer !== 'fallback') return

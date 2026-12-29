@@ -3,9 +3,11 @@
 import Link from 'next/link'
 import { PROFILE } from '@/data/portfolio'
 import { useTheme } from './ThemeProvider'
+import { useBench } from './BenchContext'
 
 export default function Footer() {
   const { isCleanroom } = useTheme()
+  const { introAvailable, replayIntro } = useBench()
 
   return (
     <footer className="border-t border-[var(--border-hairline)] bg-[var(--surface-chassis)]/70">
@@ -26,6 +28,15 @@ export default function Footer() {
         </div>
 
         <div className="flex flex-wrap items-center gap-4 font-mono text-xs uppercase tracking-wider">
+          {introAvailable && (
+            <button
+              type="button"
+              onClick={replayIntro}
+              className="scope-focus uppercase tracking-wider text-bench-orange transition-colors hover:underline dark:text-bench-amber"
+            >
+              Replay power-on
+            </button>
+          )}
           <Link
             href="/projects"
             className="text-[var(--ink-secondary)] transition-colors hover:text-bench-orange"

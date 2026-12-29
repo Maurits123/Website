@@ -21,6 +21,12 @@ interface ProbeCoordinates {
 }
 
 interface BenchContextValue {
+  introRun: number
+  replayIntro: () => void
+  introAvailable: boolean
+  setIntroAvailable: (available: boolean) => void
+  /** 1 holds the scope on a flat center trace; 0 shows the live signal. */
+  scopeHandoffRef: React.MutableRefObject<number>
   activeChapter: ChapterId
   setActiveChapterFromScroll: (chapter: ChapterId) => void
   navigateToChapter: (chapter: ChapterId) => void
@@ -58,6 +64,10 @@ export function BenchProvider({ children }: { children: React.ReactNode }) {
   const [pcbFlipped, setPcbFlipped] = useState(false)
   const [selectedProjectId, setSelectedProjectId] = useState<string | null>(null)
   const [isResumeOpen, setIsResumeOpen] = useState(false)
+  const [introRun, setIntroRun] = useState(0)
+  const [introAvailable, setIntroAvailable] = useState(false)
+  const scopeHandoffRef = useRef(0)
+  const replayIntro = useCallback(() => setIntroRun((run) => run + 1), [])
 
   const probeRef = useRef<ProbeCoordinates>({ x: 0.5, y: 0.5 })
   const lastHudUpdateRef = useRef<number>(0)
@@ -141,6 +151,11 @@ export function BenchProvider({ children }: { children: React.ReactNode }) {
   return (
     <BenchContext.Provider
       value={{
+        introRun,
+        replayIntro,
+        introAvailable,
+        setIntroAvailable,
+        scopeHandoffRef,
         activeChapter,
         setActiveChapterFromScroll,
         navigateToChapter,

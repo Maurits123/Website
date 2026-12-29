@@ -3,7 +3,7 @@
 import React, { useEffect, useMemo, useRef } from 'react'
 import * as THREE from 'three'
 import { useFrame, useThree } from '@react-three/fiber'
-import { ContactShadows, useGLTF } from '@react-three/drei'
+import { useGLTF } from '@react-three/drei'
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js'
 import {
   ANTENNA,
@@ -107,15 +107,9 @@ function StudioEnvironment() {
   return null
 }
 
-function LoadedBoard({
-  timeRef,
-  onBoardReady,
-}: {
-  timeRef: React.MutableRefObject<number>
-  onBoardReady: () => void
-}) {
+function LoadedBoard({ onBoardReady }: { onBoardReady: () => void }) {
   const gltf = useGLTF(PCB_GLB_PATH)
-  const readyRef = useRef(false)
+  const framesRef = useRef(0)
 
   const cloned = useMemo(() => {
     const clone = gltf.scene.clone(true)
@@ -127,10 +121,7 @@ function LoadedBoard({
       if (mesh.geometry) mesh.geometry = mesh.geometry.clone()
       const source = mesh.material
       const cloneMat = (mat: THREE.Material) => {
-        const next = mat.clone()
-        next.transparent = true
-        next.opacity = 0
-        return next
+        return mat.clone()
       }
       mesh.material = Array.isArray(source)
         ? source.map(cloneMat)
@@ -140,26 +131,26 @@ function LoadedBoard({
   }, [gltf.scene])
 
   useEffect(() => {
-    if (!readyRef.current) {
-      readyRef.current = true
-      onBoardReady()
-    }
-  }, [onBoardReady])
-
-  useFrame(() => {
-    const fadeIn = smoothstep(0.04, 0.52, timeRef.current)
-    const fadeOut = 1 - smoothstep(2.48, 3.18, timeRef.current)
-    const fade = fadeIn * fadeOut
-    cloned.traverse((obj) => {
-      const mesh = obj as THREE.Mesh
-      if (!mesh.isMesh) return
-      const mats = Array.isArray(mesh.material) ? mesh.material : [mesh.material]
-      mats.forEach((mat) => {
-        mat.opacity = fade
-        mat.transparent = fade < 0.999
-        mat.depthWrite = fade > 0.85
+    return () => {
+      cloned.traverse((obj) => {
+        const mesh = obj as THREE.Mesh
+        if (!mesh.isMesh) return
+        mesh.geometry?.dispose()
+        const mats = Array.isArray(mesh.material) ? mesh.material : [mesh.material]
+        mats.forEach((mat) => {
+          for (const value of Object.values(mat)) {
+            if (value instanceof THREE.Texture) value.dispose()
+          }
+          mat.dispose()
+        })
       })
-    })
+    }
+  }, [cloned])
+
+  // Start the clock once the board has actually been drawn.
+  useFrame(() => {
+    framesRef.current += 1
+    if (framesRef.current === 2) onBoardReady()
   })
 
   return <primitive object={cloned} scale={BOARD_SCALE} />
@@ -359,14 +350,18 @@ function CameraRig({
   timeRef: React.MutableRefObject<number>
   phone: boolean
 }) {
-  const { camera, size } = useThree()
+  const { camera, size, scene } = useThree()
 
   useFrame(() => {
     const t = timeRef.current
     const aspect = size.width / Math.max(1, size.height)
-    const padding = phone ? 1.46 : 1.34
+    const padding = phone ? 1.12 : 1.34
     const fit = fitDistance(34, aspect, 1.7, 1.36, padding)
-    const close = phone ? 0.96 : 0.78
+    if (scene.fog instanceof THREE.Fog) {
+      scene.fog.near = fit * 1.6
+      scene.fog.far = fit * 4
+    }
+    const close = phone ? 0.98 : 0.78
     const glidePolar = phone ? 0.86 : 0.72
     const glideYaw = phone ? -0.06 : -0.18
 
@@ -448,12 +443,47 @@ function BoardRig({
 
   return (
     <group ref={group}>
-      <LoadedBoard timeRef={timeRef} onBoardReady={onBoardReady} />
+      <LoadedBoard onBoardReady={onBoardReady} />
       <AntennaPulse timeRef={timeRef} curve={curve} />
       <FieldRings timeRef={timeRef} />
       <ChipLed timeRef={timeRef} />
       <CatchLight timeRef={timeRef} curve={curve} />
     </group>
+  )
+}
+
+function BenchFloor() {
+  const fade = useMemo(() => {
+    const size = 128
+    const data = new Uint8Array(size * size * 4)
+    for (let y = 0; y < size; y++) {
+      for (let x = 0; x < size; x++) {
+        const r = Math.hypot(x / (size - 1) - 0.5, y / (size - 1) - 0.5) * 2
+        const v = Math.round(255 * (1 - smoothstep(0.25, 0.95, r)))
+        data.fill(v, (y * size + x) * 4, (y * size + x) * 4 + 4)
+      }
+    }
+    const texture = new THREE.DataTexture(data, size, size)
+    texture.magFilter = THREE.LinearFilter
+    texture.needsUpdate = true
+    return texture
+  }, [])
+
+  useEffect(() => () => fade.dispose(), [fade])
+
+  return (
+    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.11, 0]} receiveShadow>
+      <circleGeometry args={[3.4, 64]} />
+      <meshStandardMaterial
+        color="#060709"
+        roughness={0.95}
+        metalness={0}
+        envMapIntensity={0.25}
+        alphaMap={fade}
+        transparent
+        depthWrite={false}
+      />
+    </mesh>
   )
 }
 
@@ -463,31 +493,19 @@ export default function IntroScene(props: IntroSceneProps) {
       <color attach="background" args={['#07090c']} />
       <fog attach="fog" args={['#07090c', 4.5, 11]} />
       <StudioEnvironment />
-      <ambientLight intensity={props.phone ? 0.62 : 0.22} />
+      <ambientLight intensity={props.phone ? 0.3 : 0.22} />
       <directionalLight
         position={[2.4, 3.6, 2.1]}
-        intensity={props.phone ? 2.35 : 1.55}
+        intensity={props.phone ? 1.7 : 1.55}
         color="#FFF4DE"
         castShadow={!props.phone}
         shadow-mapSize-width={1024}
         shadow-mapSize-height={1024}
       />
       <directionalLight position={[-2.2, 1.4, -1.6]} intensity={0.35} color="#8FB4D8" />
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.11, 0]} receiveShadow>
-        <circleGeometry args={[3.4, 64]} />
-        <meshStandardMaterial color="#0c0e12" roughness={0.92} metalness={0.08} />
-      </mesh>
+      <BenchFloor />
       <CameraRig timeRef={props.timeRef} phone={props.phone} />
       <BoardRig {...props} />
-      {!props.phone && (
-        <ContactShadows
-          position={[0, -0.105, 0]}
-          opacity={0.55}
-          scale={4.2}
-          blur={2.4}
-          far={1.6}
-        />
-      )}
     </>
   )
 }
