@@ -141,7 +141,7 @@ Work through one phase per session, top to bottom. Tick the checkboxes and add a
 
 ## Phase 7: Ship (only with the user's go-ahead)
 
-- [ ] Done
+- [x] Done
 
 1. Stop the dev server, run `npm run build`, and fix any errors. Restart the dev server.
 2. Ask the user, then push `feat/validation-bench-redesign` to `origin` (https://github.com/Maurits123/Website).
@@ -158,3 +158,4 @@ Work through one phase per session, top to bottom. Tick the checkboxes and add a
 - 2026-12-28: Phase 4 done. The intro plays once per session on whichever page a visitor opens first. On the home page its trace lands on the scope and unfolds into the 13.56 MHz S11 curve; on other pages it settles under the header. Replay power-on is in the footer. Removed `/intro-lab`.
 - 2026-12-28: Phase 5 done. The user kept the scope above the name on phones. Reduced motion freezes the scope and skips the intro. Home page First Load JS is 120 kB (119 kB at 65d0a1c), and three.js loads only in the intro chunks. The GLB transfers in about 190 KB gzipped, so it needs no compression. Scope and intro shaders now compile in parallel, which removed the long main-thread stalls at startup.
 - 2026-12-28: Phase 6 done. Removed leftover 3D console wording, fixed typos, and matched the thesis title and date to the thesis itself. Project links to the bench now keep the chosen device. Both PDFs open and download. Formspree reports that form `xpwgkqkp` does not exist, so the contact form's error now offers a prefilled email.
+- 2026-12-28: Phase 7 done. The production build passed and Vercel built a preview of the branch. The preview required a Vercel login, so the render checks ran on a local production build. The user approved merging into master.
