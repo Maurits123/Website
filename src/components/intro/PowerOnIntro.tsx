@@ -2,12 +2,10 @@
 
 import React, { useCallback, useEffect, useRef } from 'react'
 import * as THREE from 'three'
-import { useGLTF } from '@react-three/drei'
 import IntroCanvas from './IntroCanvas'
 import type { IntroSyncState } from './IntroScene'
 import {
   INTRO_CAPTION,
-  PCB_GLB_PATH,
   introDuration,
   lerp,
   smoothstep,
@@ -22,7 +20,8 @@ interface PowerOnIntroProps {
   onFinished: (played: boolean) => void
 }
 
-const SLOW_GLB_MS = 1500
+const SLOW_SCENE_MS = 2500
+const HANDOFF_AT = 2.45
 const SKIP_FADE = 0.28
 
 function projectToScreen(
@@ -39,51 +38,100 @@ function projectToScreen(
   }
 }
 
-function drawGlowPath(
+function strokeGlow(
   ctx: CanvasRenderingContext2D,
-  points: [number, number][],
   width: number,
   alpha: number
 ) {
-  if (alpha <= 0.01) return
-  ctx.save()
-  ctx.globalCompositeOperation = 'lighter'
-  ctx.lineCap = 'round'
-  ctx.lineJoin = 'round'
-  ctx.beginPath()
-  points.forEach(([x, y], i) => (i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y)))
   const layers: [string, number][] = [
-    [`rgba(245, 158, 11, ${0.16 * alpha})`, width * 5],
-    [`rgba(255, 196, 92, ${0.5 * alpha})`, width * 2.2],
-    [`rgba(255, 244, 214, ${0.95 * alpha})`, width],
+    [`rgba(245, 158, 11, ${0.14 * alpha})`, width * 5],
+    [`rgba(255, 196, 92, ${0.45 * alpha})`, width * 2.2],
+    [`rgba(255, 236, 190, ${0.9 * alpha})`, width],
   ]
   for (const [style, lineWidth] of layers) {
     ctx.strokeStyle = style
     ctx.lineWidth = lineWidth
     ctx.stroke()
   }
+}
+
+function hiss(x: number, seed: number, t: number) {
+  return (
+    Math.sin(x * 23 + seed * 5.1 + t * 17) * 0.5 +
+    Math.sin(x * 51 - seed * 2.3 - t * 29) * 0.3 +
+    Math.sin(x * 97 + seed * 9.7 + t * 41) * 0.2
+  )
+}
+
+interface Box {
+  x: number
+  y: number
+  w: number
+  h: number
+}
+
+/**
+ * Draws the DDR5 eye with the same geometry as the scope shader.
+ * form 0 is a single noisy waveform; form 1 is the full eye.
+ */
+function drawEye(
+  ctx: CanvasRenderingContext2D,
+  box: Box,
+  noise: number,
+  form: number,
+  reveal: number,
+  taper: number,
+  t: number,
+  alpha: number
+) {
+  if (alpha <= 0.01 || reveal <= 0.01) return
+  ctx.save()
+  ctx.globalCompositeOperation = 'lighter'
+  ctx.lineCap = 'round'
+  ctx.lineJoin = 'round'
+
+  const eyeOpen = 0.64 * lerp(1, 0.55, noise)
+  const steps = Math.max(60, Math.min(180, Math.round(box.w / 4)))
+  const traces = 6
+  for (let i = 0; i < traces; i++) {
+    const fi = (i / (traces - 1)) * 7
+    const weight = i === 0 ? 1 : form
+    if (weight <= 0.01) continue
+    const jitter =
+      Math.sin(t * 2.3 + fi * 1.91) * 0.028 +
+      (fi - 3.5) * 0.014 +
+      noise * (fi - 3.5) * 0.07 +
+      noise * 0.12 * Math.sin(t * 7 + fi * 3.3)
+    const amp = eyeOpen * (0.92 + 0.08 * Math.cos(fi * 2.1 + t * 0.9))
+    ctx.beginPath()
+    for (const sign of [1, -1]) {
+      for (let s = 0; s <= steps; s++) {
+        const u = (s / steps) * reveal
+        const x = (u * 2 - 1) * 1.18
+        const isi = 0.055 * Math.sin(x * 6.28318 + fi * 1.2) + noise * 0.22 * hiss(x, fi, t)
+        const edge = lerp(1, smoothstep(0, 0.18, u) * smoothstep(0, 0.18, reveal - u), taper)
+        const wave = edge * sign * (amp * Math.cos(x * Math.PI + sign * jitter * Math.PI) + isi)
+        const px = box.x + u * box.w
+        const py = box.y + (0.5 - wave * 0.5) * box.h
+        if (s === 0) ctx.moveTo(px, py)
+        else ctx.lineTo(px, py)
+      }
+    }
+    strokeGlow(ctx, Math.max(1, box.h / 160), alpha * weight * (i === 0 ? lerp(1, 0.6, form) : 0.5))
+  }
   ctx.restore()
 }
 
-function traceTarget(w: number, h: number) {
+function traceTarget(w: number, h: number): Box & { onScope: boolean } {
   const scope = document.querySelector('.scope-screen')
   const rect = scope?.getBoundingClientRect()
   if (rect && rect.width > 0 && rect.bottom > 0 && rect.top < h) {
-    return {
-      x0: rect.left + 2,
-      x1: rect.right - 2,
-      y: rect.top + rect.height * 0.5,
-      onScope: true,
-    }
+    return { x: rect.left, y: rect.top, w: rect.width, h: rect.height, onScope: true }
   }
-  // Pages without the scope: settle the trace along the header's lower edge.
-  const header = document.querySelector('header')?.getBoundingClientRect()
-  return {
-    x0: w * 0.08,
-    x1: w * 0.92,
-    y: header ? header.bottom : h * 0.42,
-    onScope: false,
-  }
+  // Pages without the scope: clean up the eye in the middle of the screen.
+  const bw = Math.min(w * 0.84, 900)
+  const bh = Math.min(h * 0.4, bw * 0.5)
+  return { x: (w - bw) / 2, y: (h - bh) / 2, w: bw, h: bh, onScope: false }
 }
 
 export default function PowerOnIntro({
@@ -106,7 +154,6 @@ export default function PowerOnIntro({
   const boardReadyRef = useRef(false)
   const slowTimerRef = useRef<number | null>(null)
   const syncRef = useRef<IntroSyncState>({
-    pulseWorld: new THREE.Vector3(),
     leaveOrigin: new THREE.Vector3(),
     camera: null,
   })
@@ -136,11 +183,10 @@ export default function PowerOnIntro({
     if (slowTimerRef.current != null) return
     slowTimerRef.current = window.setTimeout(() => {
       if (!boardReadyRef.current) finish(false)
-    }, SLOW_GLB_MS)
+    }, SLOW_SCENE_MS)
   }, [finish])
 
   useEffect(() => {
-    useGLTF.preload(PCB_GLB_PATH)
     onMounted()
     const guard = window.setTimeout(() => {
       if (!boardReadyRef.current) finish(false)
@@ -209,24 +255,30 @@ export default function PowerOnIntro({
         if (rootRef.current) rootRef.current.style.opacity = String(1 - skipFade)
       }
 
-      const dissolve = smoothstep(3.4, 3.85, t)
-      if (!handedOff && (t >= 3.4 || skipAtRef.current != null)) {
+      const target = traceTarget(window.innerWidth, window.innerHeight)
+      const handoffAt = target.onScope ? HANDOFF_AT : 3.55
+      const dissolve = smoothstep(handoffAt, handoffAt + 0.4, t)
+      if (!handedOff && (t >= handoffAt || skipAtRef.current != null)) {
         handedOff = true
         onHandoff()
       }
       if (backdropRef.current) backdropRef.current.style.opacity = String(1 - dissolve)
-      if (skipButtonRef.current) skipButtonRef.current.style.opacity = String(1 - smoothstep(3.2, 3.45, t))
+      if (skipButtonRef.current) {
+        const shown = 1 - smoothstep(handoffAt - 0.25, handoffAt, t)
+        skipButtonRef.current.style.opacity = String(shown)
+        skipButtonRef.current.style.pointerEvents = shown > 0.05 ? 'auto' : 'none'
+      }
       if (sceneRef.current) {
-        const sceneIn = smoothstep(0.02, 0.5, t)
-        const sceneOut = 1 - smoothstep(2.5, 3.2, t)
+        const sceneIn = smoothstep(0.02, 0.45, t)
+        const sceneOut = 1 - smoothstep(1.6, 2.3, t)
         sceneRef.current.style.opacity = String(sceneIn * sceneOut)
       }
       if (captionRef.current) {
-        captionRef.current.style.opacity = String(1 - smoothstep(3.0, 3.35, t))
+        captionRef.current.style.opacity = String(1 - smoothstep(1.8, 2.15, t))
       }
 
-      const hold = (1 - smoothstep(3.62, 4.0, t)) * (1 - skipFade)
-      onScopeHold(hold)
+      const noise = 1 - smoothstep(2.6, 3.85, t)
+      onScopeHold(noise * (1 - skipFade))
 
       const canvas = traceRef.current
       const ctx = canvas?.getContext('2d')
@@ -241,41 +293,41 @@ export default function PowerOnIntro({
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
         ctx.clearRect(0, 0, w, h)
 
-        const leave = smoothstep(2.18, 2.5, t)
-        if (leave > 0.01 && syncRef.current.camera) {
-          const target = traceTarget(w, h)
+        if (t > 0.8 && syncRef.current.camera) {
           const origin =
             projectToScreen(syncRef.current.leaveOrigin, syncRef.current.camera, w, h) ?? {
               x: w * 0.5,
-              y: h * 0.55,
+              y: h * 0.5,
             }
-          const flatten = smoothstep(2.42, 3.0, t)
-          const slide = smoothstep(2.9, 3.36, t)
+          const startW = Math.min(w * 0.7, 640)
+          const startH = startW * 0.32
+          const lift = smoothstep(0.8, 1.5, t)
+          const travel = smoothstep(1.6, HANDOFF_AT, t)
+          const from: Box = {
+            x: lerp(origin.x, w * 0.5, lift) - startW / 2,
+            y: lerp(origin.y, h * (phone ? 0.18 : 0.2), lift) - startH / 2,
+            w: startW,
+            h: startH,
+          }
+          const box: Box = {
+            x: lerp(from.x, target.x, travel),
+            y: lerp(from.y, target.y, travel),
+            w: lerp(from.w, target.w, travel),
+            h: lerp(from.h, target.h, travel),
+          }
           const fade = target.onScope
-            ? 1 - smoothstep(3.5, 3.78, t)
-            : 1 - smoothstep(3.45, 3.9, t)
-
-          const headX = lerp(origin.x, w * 0.5, leave)
-          const headY = lerp(origin.y, h * 0.48, leave)
-          const span = Math.min(w * 0.3, 300) * flatten
-          const flatY = lerp(headY, target.y, flatten * 0.6)
-          const y = lerp(flatY, target.y, slide)
-          const x0 = lerp(headX - span * 0.5, target.x0, slide)
-          const x1 = lerp(headX + span * 0.5, target.x1, slide)
-
-          // The tail follows the head off the board and merges into the trace.
-          const tail = smoothstep(2.55, 3.1, t)
-          const tailX = lerp(origin.x, x0, tail)
-          const tailY = lerp(origin.y, y, tail)
-          drawGlowPath(
+            ? 1 - smoothstep(HANDOFF_AT + 0.15, HANDOFF_AT + 0.5, t)
+            : 1 - smoothstep(3.6, 4.0, t)
+          const eyeNoise = target.onScope ? noise : 1 - smoothstep(2.3, 3.4, t)
+          drawEye(
             ctx,
-            [
-              [tailX, tailY],
-              [x0, y],
-              [x1, y],
-            ],
-            2.3,
-            Math.min(1, leave * 2) * fade
+            box,
+            eyeNoise,
+            smoothstep(1.2, 2.3, t),
+            smoothstep(0.8, 1.3, t),
+            1 - travel,
+            t,
+            smoothstep(0.8, 1.0, t) * fade
           )
         }
       }

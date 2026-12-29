@@ -360,7 +360,20 @@ export default function ScopeScreen({
       intersectionObserver.disconnect()
       document.removeEventListener('visibilitychange', onVisibility)
       gl.deleteBuffer(buffer)
-      gl.deleteProgram(program)
+      const release = () => {
+        if (gl.isContextLost()) return
+        // Deleting a program mid-compile can corrupt later WebGL handles.
+        if (!uniforms && parallel && !gl.getProgramParameter(program, parallel.COMPLETION_STATUS_KHR)) {
+          window.setTimeout(release, 50)
+          return
+        }
+        if (!uniforms) {
+          gl.deleteShader(pending.vertex)
+          gl.deleteShader(pending.fragment)
+        }
+        gl.deleteProgram(program)
+      }
+      release()
       // Strict Mode remounts reuse this canvas; losing the context here
       // would make the second mount compile against a dead context.
       if (!canvas.isConnected) {

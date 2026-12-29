@@ -1,6 +1,4 @@
 export const INTRO_SEEN_KEY = 'bench-intro-seen'
-export const INTRO_GLB_PATH = '/models/business-card-pcb.glb'
-
 export function introOverride(): 'force' | 'off' | null {
   const value = new URLSearchParams(window.location.search).get('intro')
   if (value === '1') return 'force'
@@ -40,6 +38,4 @@ if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
 var seen=false;try{seen=sessionStorage.getItem('${INTRO_SEEN_KEY}')==='1'}catch(e){}
 if(seen&&q!=='1')return;
 document.documentElement.setAttribute('data-intro','pending');
-var l=document.createElement('link');l.rel='preload';l.as='fetch';l.crossOrigin='anonymous';l.href='${INTRO_GLB_PATH}';
-document.head.appendChild(l);
 }catch(e){}})();`

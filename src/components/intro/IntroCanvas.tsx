@@ -1,6 +1,6 @@
 'use client'
 
-import React, { Suspense, useEffect } from 'react'
+import React, { useEffect } from 'react'
 import { Canvas, useThree } from '@react-three/fiber'
 import * as THREE from 'three'
 import IntroScene, { IntroSyncState } from './IntroScene'
@@ -74,14 +74,12 @@ export default function IntroCanvas({
       style={{ width: '100%', height: '100%' }}
     >
       <GpuCleanup />
-      <Suspense fallback={null}>
-        <IntroScene
-          timeRef={timeRef}
-          syncRef={syncRef}
-          phone={phone}
-          onBoardReady={onBoardReady}
-        />
-      </Suspense>
+      <IntroScene
+        timeRef={timeRef}
+        syncRef={syncRef}
+        phone={phone}
+        onBoardReady={onBoardReady}
+      />
     </Canvas>
   )
 }

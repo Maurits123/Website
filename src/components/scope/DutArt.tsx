@@ -12,26 +12,17 @@ const stroke = {
 function DdrArt() {
   return (
     <svg viewBox="0 0 160 100" aria-hidden="true" className="h-full w-full">
-      <rect x="14" y="16" width="132" height="68" rx="5" {...stroke} />
-      <rect x="22" y="24" width="116" height="46" rx="2" {...stroke} />
-      <rect x="62" y="32" width="36" height="30" rx="2" {...stroke} />
-      <rect x="30" y="30" width="22" height="16" rx="1.5" {...stroke} />
-      <rect x="30" y="50" width="22" height="16" rx="1.5" {...stroke} />
-      <rect x="108" y="30" width="22" height="16" rx="1.5" {...stroke} />
-      <rect x="108" y="50" width="22" height="16" rx="1.5" {...stroke} />
-      {[-40, -28, -16, -4, 8, 20, 32, 44].map((dx) => (
-        <rect
-          key={dx}
-          x={80 + dx}
-          y="70"
-          width="6"
-          height="10"
-          rx="0.6"
-          fill="#C9A15A"
-          stroke="none"
-        />
+      <path d="M8 30 H152 V70 H86 V63 H82 V70 H8 Z" {...stroke} />
+      {[13, 27, 41, 55, 93, 107, 121, 135].map((x) => (
+        <rect key={x} x={x} y="36" width="12" height="15" rx="1" {...stroke} />
       ))}
-      <circle cx="128" cy="28" r="2.2" fill="#C84B0F" stroke="none" />
+      <rect x="75" y="38" width="10" height="10" rx="1" {...stroke} />
+      {Array.from({ length: 34 }, (_, i) => 11 + i * 4.1)
+        .filter((x) => x < 78 || x > 87)
+        .map((x) => (
+          <rect key={x} x={x} y="62" width="2.4" height="7" fill="#C9A15A" stroke="none" />
+        ))}
+      <circle cx="80" cy="54" r="1.8" fill="#C84B0F" stroke="none" />
     </svg>
   )
 }

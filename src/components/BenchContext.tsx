@@ -25,7 +25,7 @@ interface BenchContextValue {
   replayIntro: () => void
   introAvailable: boolean
   setIntroAvailable: (available: boolean) => void
-  /** 1 holds the scope on a flat center trace; 0 shows the live signal. */
+  /** 1 shows a noisy DDR5 eye; 0 shows the clean live signal. */
   scopeHandoffRef: React.MutableRefObject<number>
   activeChapter: ChapterId
   setActiveChapterFromScroll: (chapter: ChapterId) => void

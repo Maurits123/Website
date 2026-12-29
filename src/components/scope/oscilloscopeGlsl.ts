@@ -39,12 +39,21 @@ export const OSCILLOSCOPE_FRAGMENT_SHADER = /* glsl */ `
     return min(max(q.x, q.y), 0.0) + length(max(q, 0.0)) - r;
   }
 
+  float hiss(float x, float seed, float t) {
+    return sin(x * 23.0 + seed * 5.1 + t * 17.0) * 0.5
+      + sin(x * 51.0 - seed * 2.3 - t * 29.0) * 0.3
+      + sin(x * 97.0 + seed * 9.7 + t * 41.0) * 0.2;
+  }
+
   // Mode 0: DDR5 High-Speed Differential Eye Diagram (AMD / NXP ATE)
+  // uHandoff adds noise, jitter, and a closed eye that clear as it falls to 0.
   vec3 evalMode0(vec2 uv, vec2 ptr, float t, vec3 colPrimary, vec3 colSecondary, vec3 colPass) {
     vec2 p = uv * 2.0 - 1.0;
     float phaseShift = (ptr.x - 0.5) * 0.42;
     float vrefShift = (ptr.y - 0.5) * 0.34;
-    float eyeOpen = 0.64 - abs(ptr.y - 0.5) * 0.24;
+    float noise = uHandoff;
+    float clean = 1.0 - noise;
+    float eyeOpen = (0.64 - abs(ptr.y - 0.5) * 0.24) * mix(1.0, 0.55, noise);
 
     float x = p.x * 1.18 + phaseShift;
     float y = p.y - vrefShift * 0.35;
@@ -55,8 +64,10 @@ export const OSCILLOSCOPE_FRAGMENT_SHADER = /* glsl */ `
     for (int i = 0; i < 8; i++) {
       float fi = float(i);
       float jitter = sin(t * 2.3 + fi * 1.91) * 0.028 + (fi - 3.5) * 0.014;
+      jitter += noise * (fi - 3.5) * 0.07 + noise * 0.12 * sin(t * 7.0 + fi * 3.3);
       float amp = eyeOpen * (0.92 + 0.08 * cos(fi * 2.1 + t * 0.9));
       float isi = 0.055 * sin(x * 6.28318 + fi * 1.2);
+      if (noise > 0.0) isi += noise * 0.22 * hiss(x, fi, t);
 
       float waveA = amp * cos(x * 3.14159 + jitter * 3.14159) + isi;
       float waveB = -amp * cos(x * 3.14159 - jitter * 3.14159) - isi;
@@ -82,8 +93,13 @@ export const OSCILLOSCOPE_FRAGMENT_SHADER = /* glsl */ `
     float maskFill = step(diamond, 1.0) * 0.11;
 
     vec3 outCol = colPrimary * clamp(accum, 0.0, 1.45);
-    outCol += colSecondary * clamp(secAccum, 0.0, 0.9);
-    outCol += colPass * (maskEdge * 0.95 + maskFill);
+    outCol += colSecondary * clamp(secAccum, 0.0, 0.9) * clean;
+    outCol += colPass * (maskEdge * 0.95 + maskFill) * smoothstep(0.55, 1.0, clean);
+    if (noise > 0.0) {
+      vec2 cell = floor(uv * vec2(320.0, 200.0));
+      float grain = fract(sin(dot(cell, vec2(12.9898, 78.233)) + floor(t * 30.0)) * 43758.5453);
+      outCol += colPrimary * step(0.93, grain) * 0.35 * noise;
+    }
     return outCol;
   }
 
@@ -95,8 +111,7 @@ export const OSCILLOSCOPE_FRAGMENT_SHADER = /* glsl */ `
 
     float dipDepth = 0.68 - abs(ptr.x - 0.5) * 0.18;
     float ripple = 0.014 * sin(uv.x * 38.0 - t * 2.2);
-    float s11Curve = mix(0.82 - dipDepth / (1.0 + dx * dx) + ripple, 0.5, uHandoff);
-    float live = 1.0 - uHandoff;
+    float s11Curve = 0.82 - dipDepth / (1.0 + dx * dx) + ripple;
 
     float mainTrace = traceLine(uv.y - s11Curve, 0.016);
 
@@ -116,8 +131,8 @@ export const OSCILLOSCOPE_FRAGMENT_SHADER = /* glsl */ `
     }
 
     vec3 outCol = colPrimary * mainTrace * 1.25;
-    outCol += colSecondary * (threshLine + rings) * live;
-    outCol += colPass * marker * 1.3 * live;
+    outCol += colSecondary * (threshLine + rings);
+    outCol += colPass * marker * 1.3;
     return outCol;
   }
 
@@ -300,9 +315,6 @@ export const OSCILLOSCOPE_FRAGMENT_SHADER = /* glsl */ `
         float mode = i == 0 ? uMode : uPrevMode;
         sig += weight * evaluateByIndex(mode, vUv, uPointer, uTime, colPrimary, colSecondary, colPass);
       }
-    }
-    if (uHandoff > 0.0 && abs(uMode - 1.0) > 0.5) {
-      sig = mix(sig, colPrimary * traceLine(vUv.y - 0.5, 0.016) * 1.25, uHandoff);
     }
     color += sig;
 

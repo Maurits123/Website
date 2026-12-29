@@ -99,14 +99,14 @@ export default function IntroHost() {
     (id: number) => {
       const onHome = window.location.pathname === '/'
       if (onHome) {
-        inspectArtifact('business-card-pcb', 1)
+        inspectArtifact('ddr-module', 0)
         scopeHandoffRef.current = 1
       }
       markIntroSeen()
       setWaiting(true)
       setSession({ id, phone: isPhoneViewport() })
       clearWatchdog()
-      // Covers a stalled intro chunk; PowerOnIntro owns the GLB timeout.
+      // Covers a stalled intro chunk; PowerOnIntro owns the scene timeout.
       watchdogRef.current = window.setTimeout(() => finish(false), 5000)
     },
     [clearWatchdog, finish, inspectArtifact, scopeHandoffRef]
@@ -161,7 +161,7 @@ export default function IntroHost() {
   }, [clearWatchdog])
 
   const onHandoff = useCallback(() => {
-    if (window.location.pathname === '/') inspectArtifact('business-card-pcb', 1)
+    if (window.location.pathname === '/') inspectArtifact('ddr-module', 0)
     staggerPageContent()
   }, [inspectArtifact])
 

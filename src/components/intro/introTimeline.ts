@@ -1,21 +1,13 @@
-export const PCB_GLB_PATH = '/models/business-card-pcb.glb'
-export const BOARD_SCALE = 16.8
 export const INTRO_CAPTION = 'MAURITS DEMAN // BENCH REV 2026.4'
 
 export const DESKTOP_DURATION = 4.0
 export const PHONE_DURATION = 2.5
 
-export const ANTENNA = {
-  halfW: 0.04155 * BOARD_SCALE,
-  halfD: 0.02575 * BOARD_SCALE,
-  y: 0.00092 * BOARD_SCALE,
-  radius: 0.0032 * BOARD_SCALE,
-}
-
-export const IC_LOCAL = {
-  x: 0.033216 * BOARD_SCALE,
-  y: 0.00155 * BOARD_SCALE,
-  z: 0.018033 * BOARD_SCALE,
+/** DDR5 module size in scene units, lying flat on the XZ plane. */
+export const DIMM = {
+  width: 2.4,
+  depth: 0.62,
+  thickness: 0.028,
 }
 
 export function introDuration(phone: boolean): number {

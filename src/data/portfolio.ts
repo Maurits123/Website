@@ -291,12 +291,12 @@ export const DUT_METADATA: Record<
 > = {
   'ddr-module': {
     id: 'ddr-module',
-    partNumber: 'DUT-01 // HBM-DDR5-VAL',
-    name: 'Silicon HBM / DDR5 Validation Module',
-    substrate: '12-Layer Megtron-6 · Exposed Compute + 4× DRAM Stacks',
-    dimensions: '42.0 × 34.0 × 3.8 mm',
+    partNumber: 'DUT-01 // DDR5-DIMM',
+    name: 'DDR5 Memory Module',
+    substrate: 'DDR5-6400 DIMM · On-Module PMIC',
+    dimensions: '133.35 × 31.25 mm',
     shaderMode: 0,
-    summary: '12-layer Megtron-6 module with an exposed compute die and four DRAM stacks.',
+    summary: 'DDR5-6400 DIMM with DRAM chips and an on-module power management IC.',
   },
   'business-card-pcb': {
     id: 'business-card-pcb',

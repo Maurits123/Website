@@ -23,7 +23,7 @@ const SHADER_SHORT_PILLS: { mode: OscilloscopeMode; label: string }[] = [
 ]
 
 const DUT_SHORT_PILLS: { id: DutCartridgeId; label: string }[] = [
-  { id: 'ddr-module', label: 'HBM/DDR' },
+  { id: 'ddr-module', label: 'DDR5 DIMM' },
   { id: 'business-card-pcb', label: 'NFC PCB' },
   { id: 'mems-probe', label: 'MEMS PROBE' },
   { id: 'sofa-minipc', label: 'MINI-PC' },
