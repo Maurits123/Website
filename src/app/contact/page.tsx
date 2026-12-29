@@ -6,7 +6,7 @@ import ContactBenchForm from '@/components/ContactBenchForm'
 export const metadata: Metadata = {
   title: 'Contact & Resume',
   description:
-    'Contact Maurits Deman — Memory Validation Engineer in Austin, TX. Verified email, LinkedIn, GitHub, Resume PDF, and direct Formspree dispatch.',
+    'Contact Maurits Deman — Memory Validation Engineer in Austin, TX. Email, LinkedIn, GitHub, resume PDF, and a contact form.',
 }
 
 export default function ContactPage() {
@@ -18,7 +18,7 @@ export default function ContactPage() {
           className="inline-flex items-center gap-1.5 font-mono text-xs uppercase tracking-wider text-bench-orange hover:underline dark:text-bench-amber"
         >
           <ArrowLeft className="h-3.5 w-3.5" />
-          <span>Return to 3D Validation Bench</span>
+          <span>Return to Validation Bench</span>
         </Link>
         <h1 className="mt-2 font-display text-3xl font-bold tracking-tight sm:text-4xl">
           Contact & Curriculum Vitae

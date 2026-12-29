@@ -23,7 +23,7 @@ export default function Footer() {
           </p>
           <p className="font-mono text-[11px] text-[var(--ink-muted)]">
             Calibration: {isCleanroom ? 'CLEANROOM DARK LAB' : 'DAYLIGHT STUDIO'} · Zero
-            Client JSON Waterfalls · WebGL R3F Instrument Stage
+            Client JSON Waterfalls · WebGL Oscilloscope
           </p>
         </div>
 

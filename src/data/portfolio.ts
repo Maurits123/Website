@@ -330,7 +330,7 @@ export const DUT_METADATA: Record<
     partNumber: 'DUT-05 // TC-660H-2025',
     name: 'Orientalism in Dune Clothbound Monograph',
     substrate: 'Linen Spice-Ochre Hardcover · Foil Astrolabe Deboss',
-    dimensions: '152 × 229 × 18 mm (42 pp.)',
+    dimensions: '152 × 229 × 18 mm (59 pp.)',
     shaderMode: 4,
     summary: 'Linen spice-ochre hardcover of the Plan II Dune thesis.',
   },
@@ -497,7 +497,7 @@ export const EXPERIENCE: ExperienceItem[] = [
       'TEL & AMAT Epi Tools',
       'Cleanroom Operations',
       'PLC Ladder Logic',
-      '3D CADFixtures',
+      '3D CAD Fixtures',
       'Signal Processing',
     ],
   },
@@ -529,7 +529,7 @@ export const EDUCATION: EducationItem[] = [
       'President’s Volunteer Service Gold Award',
     ],
     details: [
-      'Dual-degree curriculum pairing Solid-State Devices, IC Nanomanufacturing, Quantum Information Science, and Electromagnetics with Plan II Honors seminars and a 42-page thesis on Frank Herbert’s Dune.',
+      'Dual-degree curriculum pairing Solid-State Devices, IC Nanomanufacturing, Quantum Information Science, and Electromagnetics with Plan II Honors seminars and a senior thesis on Frank Herbert’s Dune.',
     ],
   },
 ]
@@ -540,7 +540,7 @@ export const LEADERSHIP: LeadershipItem[] = [
     role: 'President',
     period: 'Spring 2022 – May 2025',
     highlights: [
-      'Led interdisciplinary pro-bono strategy and operations engagements for early-stage Austin companies; authored the analyst training curriculum and mentored incoming cohorts.',
+      'Led interdisciplinary pro bono strategy and operations engagements for early-stage Austin companies; authored the analyst training curriculum and mentored incoming cohorts.',
     ],
   },
   {
@@ -557,7 +557,7 @@ export const LEADERSHIP: LeadershipItem[] = [
     period: 'Dec 2022 – Dec 2023',
     highlights: [
       'Coordinated 1,000+ community service hours per semester across ~150 members and raised $10,000+ for Austin Boys & Girls Club and anti-drunk-driving initiatives.',
-      'Managed a $70,000 recruitment budget and 30-person team, growing the incoming Fall class by nearly 50% (from 38 to 63 members).',
+      'Managed a $70,000 recruitment budget and 30-person team, growing the incoming Fall class by over 50% (from 38 to 63 members).',
     ],
   },
 ]
@@ -621,7 +621,7 @@ export const FEATURED_PROJECTS: FeaturedProject[] = [
     ],
     validationAndResults: [
       'Verified loop inductance, Q-factor, and S11 return-loss dip across target 13.56 MHz carrier with documented impedance plots in pcbdesignmethodology/.',
-      'Instant tap-to-phone NDEF URI launch with zero battery required; inspectable right now as DUT-02 in the 3D Validation Chuck.',
+      'Instant tap-to-phone NDEF URI launch with zero battery required; inspectable right now as DUT-02 on the Validation Bench.',
     ],
     tags: [
       'KiCad 10',
@@ -647,14 +647,14 @@ export const FEATURED_PROJECTS: FeaturedProject[] = [
     summary:
       'UT Austin ECE Honors Senior Design Capstone (Project Lead under Dr. Neal Hall, UT Acoustics MEMS Lab). Full-stack hardware/ML instrument that non-destructively predicts internal watermelon sweetness within ±0.2 on a 7-point scale.',
     problem:
-      'Agricultural and grocery quality control still relies on destructive Refractometer Brix sampling or subjective hollow-thump tapping. Accurately quantifying internal sugar density without cutting the rind requires repeatable acoustic excitation and low-noise MEMS capture.',
+      'Agricultural and grocery quality control still relies on destructive refractometer Brix sampling or subjective hollow-thump tapping. Accurately quantifying internal sugar density without cutting the rind requires repeatable acoustic excitation and low-noise MEMS capture.',
     architecture: [
       'Led end-to-end product architecture across acoustic MEMS transducer coupling, custom analog/digital sensor PCB layout, mechanical enclosure packaging, and embedded C firmware.',
       'Streamed impulse-response time series over UART into a Python DSP feature-extraction pipeline computing modal resonance peaks, damping ratios, spectral centroids, and rind visual cues.',
       'Trained and validated supervised machine-learning regression models surfaced through a clean Flask operator web dashboard.',
     ],
     validationAndResults: [
-      'Achieved a validated ±0.2 sweetness prediction accuracy rating on a 7-point scale across physical fruit test cohorts.',
+      'Achieved a validated sweetness prediction error of ±0.2 on a 7-point scale across physical fruit test cohorts.',
       'Delivered complete hardware prototype, custom PCBs, firmware, ML training notebooks, and stakeholder capstone report for Dr. Neal Hall’s UT Acoustics MEMS Lab.',
     ],
     tags: [

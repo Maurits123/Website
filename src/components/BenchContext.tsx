@@ -35,6 +35,7 @@ interface BenchContextValue {
   activeDut: DutCartridgeId
   setActiveDut: (dut: DutCartridgeId) => void
   inspectArtifact: (dut: DutCartridgeId, shader?: OscilloscopeMode) => void
+  openOnBench: (dut: DutCartridgeId, shader?: OscilloscopeMode) => void
   cycleDut: () => void
   pcbFlipped: boolean
   togglePcbFlip: () => void
@@ -135,6 +136,16 @@ export function BenchProvider({ children }: { children: React.ReactNode }) {
     []
   )
 
+  // Keep the chosen artifact when arriving on the home page from another route.
+  const openOnBench = useCallback(
+    (dut: DutCartridgeId, explicitShader?: OscilloscopeMode) => {
+      manualLockUntilRef.current = performance.now() + 1500
+      setActiveChapter('projects')
+      inspectArtifact(dut, explicitShader)
+    },
+    [inspectArtifact]
+  )
+
   const cycleDut = useCallback(() => {
     setActiveDut((prev) => {
       const idx = DUT_ORDER.indexOf(prev)
@@ -164,6 +175,7 @@ export function BenchProvider({ children }: { children: React.ReactNode }) {
         activeDut,
         setActiveDut,
         inspectArtifact,
+        openOnBench,
         cycleDut,
         pcbFlipped,
         togglePcbFlip,

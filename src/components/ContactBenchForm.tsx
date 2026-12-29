@@ -174,7 +174,7 @@ export default function ContactBenchForm() {
         <div className="flex items-center justify-between border-b border-[var(--border-hairline)] pb-3">
           <div>
             <h3 className="font-mono text-xs font-bold uppercase tracking-wider">
-              DIRECT BENCH DISPATCH // FORMSPREE VERIFIED
+              DIRECT BENCH DISPATCH
             </h3>
             <p className="mt-0.5 text-xs text-[var(--ink-secondary)]">
               Reach out regarding silicon/memory engineering, hardware design, research, or Austin coffee.
@@ -193,7 +193,14 @@ export default function ContactBenchForm() {
 
         {status === 'error' && (
           <div className="rounded-lg border border-red-500/40 bg-red-500/10 px-4 py-3 font-mono text-xs text-red-800 dark:text-red-300">
-            Dispatch error. Please retry or email {PROFILE.email} directly.
+            Dispatch error. Please retry or{' '}
+            <a
+              href={`mailto:${PROFILE.email}?subject=${encodeURIComponent(formData.subject)}&body=${encodeURIComponent(formData.message)}`}
+              className="font-semibold underline"
+            >
+              send this message to {PROFILE.email}
+            </a>{' '}
+            from your email app.
           </div>
         )}
 

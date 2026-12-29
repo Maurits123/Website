@@ -15,7 +15,7 @@ import { COURSEWORK_LABS, FEATURED_PROJECTS } from '@/data/portfolio'
 import { useBench } from '@/components/BenchContext'
 
 export default function ProjectsPage() {
-  const { setSelectedProjectId, inspectArtifact } = useBench()
+  const { setSelectedProjectId, inspectArtifact, openOnBench } = useBench()
   const [filter, setFilter] = useState<string>('All')
 
   const categories = [
@@ -37,10 +37,10 @@ export default function ProjectsPage() {
             className="inline-flex items-center gap-1.5 font-mono text-xs uppercase tracking-wider text-bench-orange hover:underline dark:text-bench-amber"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
-            <span>Return to 3D Validation Bench</span>
+            <span>Return to Validation Bench</span>
           </Link>
           <h1 className="mt-2 font-display text-3xl font-bold tracking-tight sm:text-4xl">
-            Projects, Hardware Cartridges & ECE Labs
+            Projects, Hardware & ECE Labs
           </h1>
           <p className="mt-2 max-w-2xl text-sm text-[var(--ink-secondary)] sm:text-base">
             Every featured repository is verified against live source code and hardware design files—spanning Wayland Linux appliances, 13.56 MHz KiCad RF PCBs, MEMS acoustic DSP, and full-stack web applications.
@@ -112,11 +112,11 @@ export default function ProjectsPage() {
                 </button>
                 <Link
                   href="/#chapter-projects"
-                  onClick={() => inspectArtifact(project.dut, project.shaderMode)}
+                  onClick={() => openOnBench(project.dut, project.shaderMode)}
                   className="tactile-btn-secondary py-1.5 px-3 text-[11px]"
                 >
                   <Cpu className="h-3.5 w-3.5" />
-                  <span>3D Bench</span>
+                  <span>View on Bench</span>
                 </Link>
               </div>
 

@@ -154,7 +154,7 @@ export default function ValidationBenchWorkspace({
                 className="tactile-btn-secondary"
               >
                 <Cpu className="h-3.5 w-3.5 text-bench-orange dark:text-bench-amber" />
-                <span>Mount Real KiCad NFC PCB</span>
+                <span>Inspect Real KiCad NFC PCB</span>
               </button>
               <button
                 type="button"
@@ -369,7 +369,7 @@ export default function ValidationBenchWorkspace({
                   03 // HARDWARE, OS & FULL-STACK ARTIFACTS
                 </div>
                 <h2 className="mt-1 font-display text-2xl font-bold tracking-tight sm:text-3xl">
-                  Featured Projects & DUT Cartridges
+                  Featured Projects & Devices Under Test
                 </h2>
               </div>
               <Link
@@ -539,7 +539,7 @@ export default function ValidationBenchWorkspace({
                 href="/thesis"
                 className="font-mono text-xs uppercase tracking-wider text-bench-orange hover:underline dark:text-bench-amber"
               >
-                Dedicated Reader Route →
+                Open Full Reader →
               </Link>
             </div>
 

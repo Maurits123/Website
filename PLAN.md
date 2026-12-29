@@ -134,7 +134,7 @@ Work through one phase per session, top to bottom. Tick the checkboxes and add a
 
 ## Phase 6: Content pass (medium effort is enough)
 
-- [ ] Done
+- [x] Done
 
 - Read through `src/data/portfolio.ts` and each page for typos, out-of-date facts, broken links, and leftover wording about the "3D console" (for example in `README.md`, the page metadata, and `SHADER_PRESETS` text). Check that `public/Maurits Deman Resume.pdf` and `public/Final Draft.pdf` open from their buttons.
 - Check that the contact form still posts to Formspree (`formspreeEndpoint` in `portfolio.ts`). Don't send a real message without asking.
@@ -157,3 +157,4 @@ Work through one phase per session, top to bottom. Tick the checkboxes and add a
 - 2026-12-28: Phase 3 done. The user approved the "from silicon to signal" intro prototype on `/intro-lab`.
 - 2026-12-28: Phase 4 done. The intro plays once per session on whichever page a visitor opens first. On the home page its trace lands on the scope and unfolds into the 13.56 MHz S11 curve; on other pages it settles under the header. Replay power-on is in the footer. Removed `/intro-lab`.
 - 2026-12-28: Phase 5 done. The user kept the scope above the name on phones. Reduced motion freezes the scope and skips the intro. Home page First Load JS is 120 kB (119 kB at 65d0a1c), and three.js loads only in the intro chunks. The GLB transfers in about 190 KB gzipped, so it needs no compression. Scope and intro shaders now compile in parallel, which removed the long main-thread stalls at startup.
+- 2026-12-28: Phase 6 done. Removed leftover 3D console wording, fixed typos, and matched the thesis title and date to the thesis itself. Project links to the bench now keep the chosen device. Both PDFs open and download. Formspree reports that form `xpwgkqkp` does not exist, so the contact form's error now offers a prefilled email.

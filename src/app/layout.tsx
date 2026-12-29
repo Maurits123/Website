@@ -41,7 +41,7 @@ export const metadata: Metadata = {
   keywords: [
     'Maurits Deman',
     'AMD Memory Validation Engineer',
-    'NXP Mixed Signal SOC ATE',
+    'NXP Mixed-Signal SoC ATE',
     'LPDDR5 DDR5 Validation',
     'UT Austin Electrical and Computer Engineering',
     'Plan II Honors',
@@ -57,14 +57,14 @@ export const metadata: Metadata = {
     url: PROFILE.siteUrl,
     title: 'Maurits Deman — Validation Bench (Silicon, RF, Systems & Humanities)',
     description:
-      'Interactive 3D Validation Bench, KiCad NFC BusinessCardPCB, DDR5/RF GLSL oscilloscope shaders, SofaOS, and Plan II Honors Dune monograph.',
+      'Interactive Validation Bench, KiCad NFC BusinessCardPCB, DDR5/RF GLSL oscilloscope shaders, SofaOS, and Plan II Honors Dune monograph.',
     siteName: 'Maurits Deman',
   },
   twitter: {
     card: 'summary_large_image',
     title: 'Maurits Deman — Memory Validation Engineer',
     description:
-      'Silicon memory validation at AMD, UT Austin MSE ECE & Plan II Honors, interactive 3D Validation Bench.',
+      'Silicon memory validation at AMD, UT Austin MSE ECE & Plan II Honors, interactive Validation Bench.',
   },
   robots: {
     index: true,

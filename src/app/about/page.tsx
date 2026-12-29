@@ -6,7 +6,7 @@ import { EDUCATION, EXPERIENCE, LEADERSHIP, PROFILE } from '@/data/portfolio'
 export const metadata: Metadata = {
   title: 'Experience & Education',
   description:
-    'Maurits Deman — Memory Validation Engineer at AMD, Mixed Signal SOC ATE Test Engineer at NXP Semiconductors, Samsung Austin Semiconductor, and UT Austin MSE ECE + BS ECE / BA Plan II Honors.',
+    'Maurits Deman — Memory Validation Engineer at AMD, formerly Mixed-Signal SoC ATE Test Engineer at NXP Semiconductors and Semiconductor Engineering Intern at Samsung Austin Semiconductor, and UT Austin MSE ECE + BS ECE / BA Plan II Honors.',
 }
 
 export default function AboutPage() {
@@ -18,7 +18,7 @@ export default function AboutPage() {
           className="inline-flex items-center gap-1.5 font-mono text-xs uppercase tracking-wider text-bench-orange hover:underline dark:text-bench-amber"
         >
           <ArrowLeft className="h-3.5 w-3.5" />
-          <span>Return to Interactive 3D Validation Bench</span>
+          <span>Return to Validation Bench</span>
         </Link>
         <h1 className="mt-2 font-display text-3xl font-bold tracking-tight sm:text-4xl">
           {PROFILE.name} — Engineering & Academic Dossier

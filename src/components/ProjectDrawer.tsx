@@ -1,13 +1,16 @@
 'use client'
 
 import React, { useEffect } from 'react'
+import { usePathname, useRouter } from 'next/navigation'
 import { AnimatePresence, motion } from 'framer-motion'
 import { Cpu, ExternalLink, Github, Radio, X } from 'lucide-react'
 import { FEATURED_PROJECTS, SHADER_PRESETS } from '@/data/portfolio'
 import { useBench } from './BenchContext'
 
 export default function ProjectDrawer() {
-  const { selectedProjectId, setSelectedProjectId, inspectArtifact } = useBench()
+  const { selectedProjectId, setSelectedProjectId, inspectArtifact, openOnBench } = useBench()
+  const pathname = usePathname()
+  const router = useRouter()
 
   const project = FEATURED_PROJECTS.find((p) => p.id === selectedProjectId) ?? null
 
@@ -131,13 +134,18 @@ export default function ProjectDrawer() {
                 <button
                   type="button"
                   onClick={() => {
-                    inspectArtifact(project.dut, project.shaderMode)
                     setSelectedProjectId(null)
+                    if (pathname === '/') {
+                      inspectArtifact(project.dut, project.shaderMode)
+                    } else {
+                      openOnBench(project.dut, project.shaderMode)
+                      router.push('/#chapter-projects')
+                    }
                   }}
                   className="tactile-btn-secondary"
                 >
                   <Cpu className="h-3.5 w-3.5 text-bench-orange dark:text-bench-amber" />
-                  <span>Load DUT Into 3D Chuck</span>
+                  <span>Load DUT on Bench</span>
                 </button>
               </div>
 

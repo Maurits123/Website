@@ -99,7 +99,7 @@ export default function ValidationBenchStage() {
             type="button"
             onClick={toggleMode}
             className="scope-focus rounded border border-[var(--border-hairline)] bg-[var(--surface-elevated)] px-2 py-0.5 font-mono text-[10px] uppercase tracking-wider transition-colors hover:border-bench-orange"
-            title="Flip physical Cleanroom / Daylight Studio switch"
+            title="Toggle Cleanroom / Daylight Studio mode"
           >
             {isCleanroom ? 'CLEANROOM ON' : 'STUDIO DAYLIGHT'}
           </button>
@@ -240,7 +240,7 @@ export default function ValidationBenchStage() {
               onClick={toggleMode}
               aria-pressed={isCleanroom}
               className={`scope-switch scope-focus ${isCleanroom ? 'scope-switch-on' : ''}`}
-              title="Flip physical Cleanroom / Daylight Studio switch"
+              title="Toggle Cleanroom / Daylight Studio mode"
             >
               <span className="scope-switch-track" aria-hidden="true">
                 <span className="scope-switch-knob" />

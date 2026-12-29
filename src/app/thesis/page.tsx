@@ -5,9 +5,9 @@ import { getParsedThesis } from '@/lib/thesis'
 import ThesisReader from '@/components/ThesisReader'
 
 export const metadata: Metadata = {
-  title: "Orientalism in Frank Herbert's Dune — Plan II Honors Thesis",
+  title: 'Orientalism in Dune — Plan II Honors Thesis',
   description:
-    "Full interactive monograph reader for Maurits Deman's UT Austin Plan II Honors senior thesis: Orientalism in Frank Herbert's Dune: A Postcolonial Analysis of Narrative, Liberation, and Power (May 2025).",
+    "Full interactive monograph reader for Maurits Deman's UT Austin Plan II Honors senior thesis: Orientalism in Dune: A Literary Analysis of the Use of Orientalism and Orientalist Tropes in Frank Herbert's Dune (April 2025).",
 }
 
 export default function ThesisPage() {
@@ -21,7 +21,7 @@ export default function ThesisPage() {
           className="inline-flex items-center gap-1.5 font-mono text-xs uppercase tracking-wider text-bench-orange hover:underline dark:text-bench-amber"
         >
           <ArrowLeft className="h-3.5 w-3.5" />
-          <span>Return to 3D Validation Bench</span>
+          <span>Return to Validation Bench</span>
         </Link>
       </div>
 
