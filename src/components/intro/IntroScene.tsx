@@ -92,7 +92,6 @@ function StudioEnvironment() {
 
   useEffect(() => {
     const pmrem = new THREE.PMREMGenerator(gl)
-    pmrem.compileEquirectangularShader()
     const envScene = new RoomEnvironment()
     const envRT = pmrem.fromScene(envScene, 0.04)
     scene.environment = envRT.texture
@@ -109,7 +108,9 @@ function StudioEnvironment() {
 
 function LoadedBoard({ onBoardReady }: { onBoardReady: () => void }) {
   const gltf = useGLTF(PCB_GLB_PATH)
+  const { gl, scene, camera } = useThree()
   const framesRef = useRef(0)
+  const compiledRef = useRef(false)
 
   const cloned = useMemo(() => {
     const clone = gltf.scene.clone(true)
@@ -147,11 +148,35 @@ function LoadedBoard({ onBoardReady }: { onBoardReady: () => void }) {
     }
   }, [cloned])
 
-  // Start the clock once the board has actually been drawn.
+  // Compile every material in parallel before the first draw.
+  useEffect(() => {
+    let timer = 0
+    const resume = () => {
+      compiledRef.current = true
+    }
+    // Wait a tick so StudioEnvironment has attached its map.
+    timer = window.setTimeout(() => {
+      const materials = gl.compile(scene, camera)
+      const poll = () => {
+        materials.forEach((material) => {
+          const props = gl.properties.get(material) as { currentProgram?: { isReady: () => boolean } }
+          if (!props.currentProgram || props.currentProgram.isReady()) materials.delete(material)
+        })
+        if (materials.size === 0) resume()
+        else timer = window.setTimeout(poll, 10)
+      }
+      poll()
+    }, 0)
+    return () => window.clearTimeout(timer)
+  }, [camera, gl, scene])
+
+  // Priority 1 takes over rendering, so nothing draws until the shaders are ready.
   useFrame(() => {
+    if (!compiledRef.current) return
+    gl.render(scene, camera)
     framesRef.current += 1
-    if (framesRef.current === 2) onBoardReady()
-  })
+    if (framesRef.current === 1) onBoardReady()
+  }, 1)
 
   return <primitive object={cloned} scale={BOARD_SCALE} />
 }

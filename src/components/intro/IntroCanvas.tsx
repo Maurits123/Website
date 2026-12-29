@@ -68,6 +68,7 @@ export default function IntroCanvas({
       camera={{ fov: 34, near: 0.05, far: 40, position: [0.6, 1.8, 2.2] }}
       onCreated={({ gl }) => {
         gl.toneMappingExposure = phone ? 1.15 : 1.05
+        gl.debug.checkShaderErrors = process.env.NODE_ENV !== 'production'
         onCanvasReady()
       }}
       style={{ width: '100%', height: '100%' }}

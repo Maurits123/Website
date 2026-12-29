@@ -291,9 +291,16 @@ export const OSCILLOSCOPE_FRAGMENT_SHADER = /* glsl */ `
     color += graticuleCol * minorGrid * 0.32;
     color += graticuleCol * (centerAxisX + centerAxisY + subTicksX + subTicksY) * 0.55;
 
-    vec3 sigPrev = evaluateByIndex(uPrevMode, vUv, uPointer, uTime, colPrimary, colSecondary, colPass);
-    vec3 sigCurr = evaluateByIndex(uMode, vUv, uPointer, uTime, colPrimary, colSecondary, colPass);
-    vec3 sig = mix(sigPrev, sigCurr, clamp(uMix, 0.0, 1.0));
+    // One call site keeps the driver from inlining every mode twice.
+    float mixAmount = clamp(uMix, 0.0, 1.0);
+    vec3 sig = vec3(0.0);
+    for (int i = 0; i < 2; i++) {
+      float weight = i == 0 ? mixAmount : 1.0 - mixAmount;
+      if (weight > 0.0) {
+        float mode = i == 0 ? uMode : uPrevMode;
+        sig += weight * evaluateByIndex(mode, vUv, uPointer, uTime, colPrimary, colSecondary, colPass);
+      }
+    }
     if (uHandoff > 0.0 && abs(uMode - 1.0) > 0.5) {
       sig = mix(sig, colPrimary * traceLine(vUv.y - 0.5, 0.016) * 1.25, uHandoff);
     }

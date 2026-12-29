@@ -125,7 +125,7 @@ Work through one phase per session, top to bottom. Tick the checkboxes and add a
 
 ## Phase 5: Mobile layout and performance
 
-- [ ] Done
+- [x] Done
 
 - On a phone the scope panel appears above the name and intro text. Ask the user whether to keep that order, or put the name first and the scope below it.
 - Confirm `prefers-reduced-motion` stops the scope animation and skips the intro.
@@ -156,3 +156,4 @@ Work through one phase per session, top to bottom. Tick the checkboxes and add a
 - 2026-12-27: Phase 2 done. Deleted the 3D console, cartridges, and three.js shader wrapper. DUT buttons now swap a 2D card under the scope: SVG line art for four artifacts, and front/back GLB renders of the NFC PCB with a CSS flip. Home page no longer imports `three` or `@react-three/*`.
 - 2026-12-28: Phase 3 done. The user approved the "from silicon to signal" intro prototype on `/intro-lab`.
 - 2026-12-28: Phase 4 done. The intro plays once per session on whichever page a visitor opens first. On the home page its trace lands on the scope and unfolds into the 13.56 MHz S11 curve; on other pages it settles under the header. Replay power-on is in the footer. Removed `/intro-lab`.
+- 2026-12-28: Phase 5 done. The user kept the scope above the name on phones. Reduced motion freezes the scope and skips the intro. Home page First Load JS is 120 kB (119 kB at 65d0a1c), and three.js loads only in the intro chunks. The GLB transfers in about 190 KB gzipped, so it needs no compression. Scope and intro shaders now compile in parallel, which removed the long main-thread stalls at startup.

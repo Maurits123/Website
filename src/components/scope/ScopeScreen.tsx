@@ -45,47 +45,46 @@ function compileShader(
   if (!shader) return null
   gl.shaderSource(shader, source)
   gl.compileShader(shader)
-  if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
-    console.error(
-      'Scope shader compile failed',
-      gl.isContextLost() ? '(context lost)' : '',
-      gl.getShaderInfoLog(shader) ?? ''
-    )
-    gl.deleteShader(shader)
-    return null
-  }
   return shader
 }
 
-function createProgram(gl: WebGLRenderingContext): WebGLProgram | null {
+interface PendingProgram {
+  program: WebGLProgram
+  vertex: WebGLShader
+  fragment: WebGLShader
+}
+
+/** Queue compilation and linking without waiting, so the driver can work off the main thread. */
+function createProgram(gl: WebGLRenderingContext): PendingProgram | null {
   const vertex = compileShader(gl, gl.VERTEX_SHADER, SCOPE_VERTEX_SHADER)
   const fragment = compileShader(gl, gl.FRAGMENT_SHADER, OSCILLOSCOPE_FRAGMENT_SHADER)
-  if (!vertex || !fragment) {
+  const program = gl.createProgram()
+  if (!vertex || !fragment || !program) {
     if (vertex) gl.deleteShader(vertex)
     if (fragment) gl.deleteShader(fragment)
-    return null
-  }
-
-  const program = gl.createProgram()
-  if (!program) {
-    gl.deleteShader(vertex)
-    gl.deleteShader(fragment)
+    if (program) gl.deleteProgram(program)
     return null
   }
 
   gl.attachShader(program, vertex)
   gl.attachShader(program, fragment)
   gl.linkProgram(program)
+  return { program, vertex, fragment }
+}
+
+function checkProgram(gl: WebGLRenderingContext, pending: PendingProgram): boolean {
+  const { program, vertex, fragment } = pending
+  const linked = Boolean(gl.getProgramParameter(program, gl.LINK_STATUS))
+  if (!linked) {
+    console.error(
+      'Scope shader failed',
+      gl.isContextLost() ? '(context lost)' : '',
+      gl.getShaderInfoLog(vertex) || gl.getShaderInfoLog(fragment) || gl.getProgramInfoLog(program) || ''
+    )
+  }
   gl.deleteShader(vertex)
   gl.deleteShader(fragment)
-
-  if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
-    console.error(gl.getProgramInfoLog(program) ?? 'Scope program link failed')
-    gl.deleteProgram(program)
-    return null
-  }
-
-  return program
+  return linked
 }
 
 function drawFallback(
@@ -204,11 +203,15 @@ export default function ScopeScreen({
       return
     }
 
-    const program = createProgram(gl)
-    if (!program) {
+    const parallel = gl.getExtension('KHR_parallel_shader_compile') as
+      | { COMPLETION_STATUS_KHR: number }
+      | null
+    const pending = createProgram(gl)
+    if (!pending) {
       setRenderer('fallback')
       return
     }
+    const { program } = pending
 
     const buffer = gl.createBuffer()
     gl.bindBuffer(gl.ARRAY_BUFFER, buffer)
@@ -218,20 +221,32 @@ export default function ScopeScreen({
       gl.STATIC_DRAW
     )
 
-    const aPosition = gl.getAttribLocation(program, 'aPosition')
-    const uniforms: ScopeUniforms = {
-      uTime: gl.getUniformLocation(program, 'uTime'),
-      uMode: gl.getUniformLocation(program, 'uMode'),
-      uPrevMode: gl.getUniformLocation(program, 'uPrevMode'),
-      uMix: gl.getUniformLocation(program, 'uMix'),
-      uPointer: gl.getUniformLocation(program, 'uPointer'),
-      uCleanroom: gl.getUniformLocation(program, 'uCleanroom'),
-      uHandoff: gl.getUniformLocation(program, 'uHandoff'),
+    let uniforms: ScopeUniforms | null = null
+    const bindProgram = () => {
+      if (uniforms) return true
+      if (parallel && !gl.isContextLost() && !gl.getProgramParameter(program, parallel.COMPLETION_STATUS_KHR)) {
+        return false
+      }
+      if (!checkProgram(gl, pending)) {
+        disposed = true
+        setRenderer('fallback')
+        return false
+      }
+      const aPosition = gl.getAttribLocation(program, 'aPosition')
+      uniforms = {
+        uTime: gl.getUniformLocation(program, 'uTime'),
+        uMode: gl.getUniformLocation(program, 'uMode'),
+        uPrevMode: gl.getUniformLocation(program, 'uPrevMode'),
+        uMix: gl.getUniformLocation(program, 'uMix'),
+        uPointer: gl.getUniformLocation(program, 'uPointer'),
+        uCleanroom: gl.getUniformLocation(program, 'uCleanroom'),
+        uHandoff: gl.getUniformLocation(program, 'uHandoff'),
+      }
+      gl.useProgram(program)
+      gl.enableVertexAttribArray(aPosition)
+      gl.vertexAttribPointer(aPosition, 2, gl.FLOAT, false, 0, 0)
+      return true
     }
-
-    gl.useProgram(program)
-    gl.enableVertexAttribArray(aPosition)
-    gl.vertexAttribPointer(aPosition, 2, gl.FLOAT, false, 0, 0)
 
     let currentMode = modeRef.current
     let prevMode = currentMode
@@ -259,7 +274,7 @@ export default function ScopeScreen({
     }
 
     const draw = (now: number) => {
-      if (disposed) return
+      if (disposed || !bindProgram() || !uniforms) return
       const dt = Math.min(0.05, Math.max(0, (now - lastNow) / 1000))
       lastNow = now
 

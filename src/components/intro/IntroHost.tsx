@@ -13,7 +13,13 @@ import {
   prefersReducedMotion,
 } from './introSession'
 
-const PowerOnIntro = dynamic(() => import('./PowerOnIntro'), { ssr: false })
+const loadIntro = () => import('./PowerOnIntro')
+const PowerOnIntro = dynamic(loadIntro, { ssr: false })
+
+// Fetch the intro chunk while the page hydrates.
+if (typeof window !== 'undefined' && document.documentElement.getAttribute('data-intro') === 'pending') {
+  loadIntro().catch(() => undefined)
+}
 
 class IntroBoundary extends React.Component<
   { onError: () => void; children: React.ReactNode },
@@ -35,6 +41,7 @@ class IntroBoundary extends React.Component<
 }
 
 function fadeInPage() {
+  if (prefersReducedMotion()) return
   const main = document.querySelector('main')
   if (main) animate(main, { opacity: [0, 1] }, { duration: 0.35, ease: 'easeOut' })
 }
@@ -67,6 +74,7 @@ export default function IntroHost() {
     scopeHandoffRef,
   } = useBench()
   const [session, setSession] = useState<{ id: number; phone: boolean } | null>(null)
+  const [waiting, setWaiting] = useState(false)
   const startedRef = useRef(false)
   const lastRunRef = useRef(0)
   const watchdogRef = useRef<number | null>(null)
@@ -95,6 +103,7 @@ export default function IntroHost() {
         scopeHandoffRef.current = 1
       }
       markIntroSeen()
+      setWaiting(true)
       setSession({ id, phone: isPhoneViewport() })
       clearWatchdog()
       // Covers a stalled intro chunk; PowerOnIntro owns the GLB timeout.
@@ -132,7 +141,21 @@ export default function IntroHost() {
     start(introRun)
   }, [introRun, start])
 
+  useEffect(() => {
+    if (!session || !waiting) return
+    const startedAt = performance.now()
+    const dismiss = (event: Event) => {
+      if (event instanceof KeyboardEvent && event.key === 'Tab') return
+      if (event.type === 'scroll' && performance.now() - startedAt < 250) return
+      finish(false)
+    }
+    const types = ['keydown', 'pointerdown', 'wheel', 'touchmove', 'scroll'] as const
+    types.forEach((type) => window.addEventListener(type, dismiss, { passive: true }))
+    return () => types.forEach((type) => window.removeEventListener(type, dismiss))
+  }, [finish, session, waiting])
+
   const onMounted = useCallback(() => {
+    setWaiting(false)
     clearWatchdog()
     clearIntroCover()
   }, [clearWatchdog])
