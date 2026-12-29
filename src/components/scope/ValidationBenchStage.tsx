@@ -9,7 +9,6 @@ import {
   OscilloscopeMode,
   SHADER_PRESETS,
 } from '@/data/portfolio'
-import { useTheme } from '@/components/ThemeProvider'
 import { useBench } from '@/components/BenchContext'
 import ScopeScreen from '@/components/scope/ScopeScreen'
 import DutCard from '@/components/scope/DutCard'
@@ -31,7 +30,6 @@ const DUT_SHORT_PILLS: { id: DutCartridgeId; label: string }[] = [
 ]
 
 export default function ValidationBenchStage() {
-  const { isCleanroom, toggleMode } = useTheme()
   const {
     activeChapter,
     navigateToChapter,
@@ -65,13 +63,7 @@ export default function ValidationBenchStage() {
       {/* Top Instrument Bezel Header */}
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-hairline)] px-4 py-2.5">
         <div className="flex items-center gap-2.5">
-          <span
-            className={`inline-block h-2 w-2 rounded-full ${
-              isCleanroom
-                ? 'bg-bench-cyan shadow-[0_0_8px_#38BDF8]'
-                : 'bg-bench-pcb shadow-[0_0_6px_#0F5132]'
-            }`}
-          />
+          <span className="inline-block h-2 w-2 rounded-full bg-bench-cyan shadow-[0_0_8px_#38BDF8]" />
           <span className="font-mono text-[11px] font-semibold uppercase tracking-wider">
             {preset.code}
           </span>
@@ -95,14 +87,6 @@ export default function ValidationBenchStage() {
           <span className="rounded border border-[var(--border-hairline)] bg-[var(--surface-elevated)] px-2 py-0.5 font-mono text-[10px] font-medium uppercase tracking-wider text-bench-orange dark:text-bench-amber">
             {activeChapObj.label}
           </span>
-          <button
-            type="button"
-            onClick={toggleMode}
-            className="scope-focus rounded border border-[var(--border-hairline)] bg-[var(--surface-elevated)] px-2 py-0.5 font-mono text-[10px] uppercase tracking-wider transition-colors hover:border-bench-orange"
-            title="Toggle Cleanroom / Daylight Studio mode"
-          >
-            {isCleanroom ? 'CLEANROOM ON' : 'STUDIO DAYLIGHT'}
-          </button>
         </div>
       </div>
 
@@ -169,7 +153,6 @@ export default function ValidationBenchStage() {
           <div className="scope-screen relative min-h-[180px] w-full flex-1 overflow-hidden">
             <ScopeScreen
               shaderMode={shaderMode}
-              isCleanroom={isCleanroom}
               reducedMotion={reducedMotion}
               fallbackTitle={preset.title}
               fallbackDetail={`${readout.primaryValue} · ${readout.secondaryValue}`}
@@ -211,42 +194,27 @@ export default function ValidationBenchStage() {
             onFlipPcb={togglePcbFlip}
           />
 
-          <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
-            <div
-              className="flex flex-wrap items-center gap-1.5"
-              role="group"
-              aria-label="Chapter keys"
-            >
-              {BENCH_CHAPTERS.map((chap) => {
-                const active = activeChapter === chap.id
-                return (
-                  <button
-                    key={chap.id}
-                    type="button"
-                    onClick={() => navigateToChapter(chap.id)}
-                    aria-pressed={active}
-                    className={`scope-key scope-focus ${active ? 'scope-key-active' : ''}`}
-                  >
-                    <span className="scope-key-led" aria-hidden="true" />
-                    <span>{chap.code}</span>
-                    <span className="hidden sm:inline">{chap.shortLabel}</span>
-                  </button>
-                )
-              })}
-            </div>
-
-            <button
-              type="button"
-              onClick={toggleMode}
-              aria-pressed={isCleanroom}
-              className={`scope-switch scope-focus ${isCleanroom ? 'scope-switch-on' : ''}`}
-              title="Toggle Cleanroom / Daylight Studio mode"
-            >
-              <span className="scope-switch-track" aria-hidden="true">
-                <span className="scope-switch-knob" />
-              </span>
-              <span>{isCleanroom ? 'CLEANROOM' : 'DAYLIGHT'}</span>
-            </button>
+          <div
+            className="mt-3 flex flex-wrap items-center gap-1.5"
+            role="group"
+            aria-label="Chapter keys"
+          >
+            {BENCH_CHAPTERS.map((chap) => {
+              const active = activeChapter === chap.id
+              return (
+                <button
+                  key={chap.id}
+                  type="button"
+                  onClick={() => navigateToChapter(chap.id)}
+                  aria-pressed={active}
+                  className={`scope-key scope-focus ${active ? 'scope-key-active' : ''}`}
+                >
+                  <span className="scope-key-led" aria-hidden="true" />
+                  <span>{chap.code}</span>
+                  <span className="hidden sm:inline">{chap.shortLabel}</span>
+                </button>
+              )
+            })}
           </div>
         </div>
       </div>

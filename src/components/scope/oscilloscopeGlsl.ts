@@ -18,7 +18,6 @@ export const OSCILLOSCOPE_FRAGMENT_SHADER = /* glsl */ `
   uniform float uPrevMode;
   uniform float uMix;
   uniform vec2 uPointer;
-  uniform float uCleanroom;
   uniform float uHandoff;
 
   float fastTanh(float v) {
@@ -277,18 +276,16 @@ export const OSCILLOSCOPE_FRAGMENT_SHADER = /* glsl */ `
   }
 
   void main() {
-    vec3 bgDay = vec3(0.062, 0.072, 0.084);
-    vec3 bgDark = vec3(0.028, 0.035, 0.046);
-    vec3 bg = mix(bgDay, bgDark, uCleanroom);
+    vec3 bg = vec3(0.028, 0.035, 0.046);
 
     vec3 colAmber = vec3(0.97, 0.63, 0.07);
     vec3 colOrange = vec3(0.86, 0.36, 0.09);
     vec3 colCyan = vec3(0.22, 0.74, 0.97);
     vec3 colEmerald = vec3(0.16, 0.82, 0.54);
 
-    vec3 colPrimary = mix(colAmber, colAmber * 1.08, uCleanroom);
-    vec3 colSecondary = mix(vec3(0.32, 0.78, 0.94), colCyan, uCleanroom);
-    vec3 colPass = mix(colEmerald, colOrange * 1.15, uCleanroom * 0.35);
+    vec3 colPrimary = colAmber * 1.08;
+    vec3 colSecondary = colCyan;
+    vec3 colPass = mix(colEmerald, colOrange * 1.15, 0.35);
 
     // Analytical 10x8 oscilloscope graticule (works across all WebGL1 & WebGL2 GPUs)
     vec2 gridUv = fract(vUv * vec2(10.0, 8.0));
@@ -301,7 +298,7 @@ export const OSCILLOSCOPE_FRAGMENT_SHADER = /* glsl */ `
     float subTicksX = smoothstep(0.018, 0.004, abs(vUv.y - 0.5)) * step(0.82, fract(vUv.x * 50.0));
     float subTicksY = smoothstep(0.015, 0.004, abs(vUv.x - 0.5)) * step(0.82, fract(vUv.y * 40.0));
 
-    vec3 graticuleCol = mix(vec3(0.22, 0.26, 0.30), vec3(0.14, 0.24, 0.32), uCleanroom);
+    vec3 graticuleCol = vec3(0.14, 0.24, 0.32);
     vec3 color = bg;
     color += graticuleCol * minorGrid * 0.32;
     color += graticuleCol * (centerAxisX + centerAxisY + subTicksX + subTicksY) * 0.55;
@@ -321,7 +318,7 @@ export const OSCILLOSCOPE_FRAGMENT_SHADER = /* glsl */ `
     float cursorV = smoothstep(0.0035, 0.0008, abs(vUv.x - uPointer.x)) * step(0.55, fract(vUv.y * 36.0));
     float cursorH = smoothstep(0.0045, 0.0010, abs(vUv.y - uPointer.y)) * step(0.55, fract(vUv.x * 44.0));
     float probeDot = smoothstep(0.016, 0.005, length((vUv - uPointer) * vec2(1.45, 1.0)));
-    color += mix(colOrange, colCyan, uCleanroom) * (cursorV * 0.42 + cursorH * 0.42 + probeDot * 0.95) * (1.0 - uHandoff);
+    color += colCyan * (cursorV * 0.42 + cursorH * 0.42 + probeDot * 0.95) * (1.0 - uHandoff);
 
     float scanline = 0.97 + 0.03 * sin(vUv.y * 260.0);
     color *= scanline;

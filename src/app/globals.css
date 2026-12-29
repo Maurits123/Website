@@ -3,19 +3,7 @@
 @tailwind utilities;
 
 :root {
-  --surface-primary: #F7F4EE;
-  --surface-chassis: #ECE8E1;
-  --surface-elevated: #FBF9F5;
-  --ink-primary: #1C1D21;
-  --ink-secondary: #4A4D55;
-  --ink-muted: #6E727C;
-  --border-hairline: rgba(28, 29, 33, 0.14);
-  --accent-orange: #C84B0F;
-  --accent-amber: #F59E0B;
-  --accent-signal: #0F5132;
-}
-
-.dark {
+  color-scheme: dark;
   --surface-primary: #0E1014;
   --surface-chassis: #171A21;
   --surface-elevated: #1D212A;
@@ -46,15 +34,9 @@
     color: var(--ink-primary);
     font-feature-settings: 'ss01' on, 'ss02' on, 'cv01' on;
     -webkit-font-smoothing: antialiased;
-    transition: background-color 280ms ease, color 280ms ease;
   }
 
   ::selection {
-    background-color: rgba(200, 75, 15, 0.22);
-    color: inherit;
-  }
-
-  .dark ::selection {
     background-color: rgba(245, 158, 11, 0.28);
     color: #fff;
   }
@@ -62,13 +44,6 @@
 
 @layer components {
   .bench-grid-bg {
-    background-image:
-      linear-gradient(to right, rgba(28, 29, 33, 0.045) 1px, transparent 1px),
-      linear-gradient(to bottom, rgba(28, 29, 33, 0.045) 1px, transparent 1px);
-    background-size: 28px 28px;
-  }
-
-  .dark .bench-grid-bg {
     background-image:
       linear-gradient(to right, rgba(56, 189, 248, 0.04) 1px, transparent 1px),
       linear-gradient(to bottom, rgba(245, 158, 11, 0.035) 1px, transparent 1px);
@@ -79,12 +54,6 @@
     @apply rounded-2xl border transition-colors duration-300;
     background-color: var(--surface-chassis);
     border-color: var(--border-hairline);
-    box-shadow:
-      0 1px 0 rgba(255, 255, 255, 0.65) inset,
-      0 12px 28px -16px rgba(28, 29, 33, 0.16);
-  }
-
-  .dark .instrument-panel {
     box-shadow:
       0 1px 0 rgba(255, 255, 255, 0.06) inset,
       0 16px 36px -16px rgba(0, 0, 0, 0.72);
@@ -115,12 +84,6 @@
     border-color: var(--border-hairline);
     color: var(--ink-primary);
     box-shadow:
-      0 1px 0 rgba(255, 255, 255, 0.65) inset,
-      0 2px 0 rgba(28, 29, 33, 0.12);
-  }
-
-  .dark .tactile-btn-secondary {
-    box-shadow:
       0 1px 0 rgba(255, 255, 255, 0.07) inset,
       0 2px 0 rgba(0, 0, 0, 0.55);
   }
@@ -145,16 +108,11 @@
     border-radius: 1.15rem;
     padding: 0.85rem 0.85rem 0.9rem;
     background:
-      linear-gradient(180deg, #2a2d34 0%, #1b1d22 48%, #14161b 100%);
+      linear-gradient(180deg, #232833 0%, #151922 50%, #0d1016 100%);
     box-shadow:
       0 1px 0 rgba(255, 255, 255, 0.12) inset,
       0 -1px 0 rgba(0, 0, 0, 0.55) inset,
       0 10px 22px -14px rgba(0, 0, 0, 0.55);
-  }
-
-  .dark .scope-bezel {
-    background:
-      linear-gradient(180deg, #232833 0%, #151922 50%, #0d1016 100%);
   }
 
   .scope-screen {
@@ -195,38 +153,6 @@
   .scope-key-active .scope-key-led {
     background: #fff7d6;
     box-shadow: 0 0 6px #f59e0b;
-  }
-
-  .scope-switch {
-    @apply inline-flex items-center gap-2 rounded-md px-2.5 py-1.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-[#d7d2c8];
-    background: linear-gradient(180deg, #32363f 0%, #1f2229 100%);
-    box-shadow:
-      0 1px 0 rgba(255, 255, 255, 0.1) inset,
-      0 2px 0 #0d0e12;
-  }
-
-  .scope-switch-track {
-    position: relative;
-    display: inline-flex;
-    width: 1.7rem;
-    height: 0.95rem;
-    align-items: center;
-    border-radius: 9999px;
-    background: #0f1116;
-    padding: 0.12rem;
-  }
-
-  .scope-switch-knob {
-    width: 0.7rem;
-    height: 0.7rem;
-    border-radius: 9999px;
-    background: #c84b0f;
-    transition: transform 160ms ease;
-  }
-
-  .scope-switch-on .scope-switch-knob {
-    transform: translateX(0.72rem);
-    background: #38bdf8;
   }
 
   .dut-card {

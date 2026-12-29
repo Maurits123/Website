@@ -10,7 +10,6 @@ import {
 
 interface ScopeScreenProps {
   shaderMode: OscilloscopeMode
-  isCleanroom: boolean
   reducedMotion: boolean
   fallbackTitle: string
   fallbackDetail: string
@@ -22,7 +21,6 @@ interface ScopeUniforms {
   uPrevMode: WebGLUniformLocation | null
   uMix: WebGLUniformLocation | null
   uPointer: WebGLUniformLocation | null
-  uCleanroom: WebGLUniformLocation | null
   uHandoff: WebGLUniformLocation | null
 }
 
@@ -90,18 +88,17 @@ function checkProgram(gl: WebGLRenderingContext, pending: PendingProgram): boole
 function drawFallback(
   canvas: HTMLCanvasElement,
   mode: OscilloscopeMode,
-  pointer: { x: number; y: number },
-  cleanroom: boolean
+  pointer: { x: number; y: number }
 ) {
   const ctx = canvas.getContext('2d')
   if (!ctx) return
 
   const w = canvas.width
   const h = canvas.height
-  ctx.fillStyle = cleanroom ? '#07090C' : '#101218'
+  ctx.fillStyle = '#07090C'
   ctx.fillRect(0, 0, w, h)
 
-  ctx.strokeStyle = cleanroom ? 'rgba(56,189,248,0.22)' : 'rgba(180,188,196,0.28)'
+  ctx.strokeStyle = 'rgba(56,189,248,0.22)'
   ctx.lineWidth = Math.max(1, w / 640)
   for (let i = 0; i <= 10; i++) {
     const x = (i / 10) * w
@@ -118,7 +115,7 @@ function drawFallback(
     ctx.stroke()
   }
 
-  ctx.strokeStyle = cleanroom ? '#F59E0B' : '#F5A524'
+  ctx.strokeStyle = '#F59E0B'
   ctx.lineWidth = Math.max(1.5, w / 420)
   ctx.beginPath()
   for (let x = 0; x <= w; x += 2) {
@@ -144,7 +141,7 @@ function drawFallback(
 
   const px = pointer.x * w
   const py = (1 - pointer.y) * h
-  ctx.strokeStyle = cleanroom ? 'rgba(56,189,248,0.7)' : 'rgba(217,91,22,0.75)'
+  ctx.strokeStyle = 'rgba(56,189,248,0.7)'
   ctx.setLineDash([4, 5])
   ctx.beginPath()
   ctx.moveTo(px, 0)
@@ -161,7 +158,6 @@ function drawFallback(
 
 export default function ScopeScreen({
   shaderMode,
-  isCleanroom,
   reducedMotion,
   fallbackTitle,
   fallbackDetail,
@@ -172,10 +168,8 @@ export default function ScopeScreen({
   const [renderer, setRenderer] = useState<'webgl' | 'fallback'>('webgl')
 
   const modeRef = useRef(shaderMode)
-  const cleanroomRef = useRef(isCleanroom)
   const reducedRef = useRef(reducedMotion)
   modeRef.current = shaderMode
-  cleanroomRef.current = isCleanroom
   reducedRef.current = reducedMotion
 
   useEffect(() => {
@@ -239,7 +233,6 @@ export default function ScopeScreen({
         uPrevMode: gl.getUniformLocation(program, 'uPrevMode'),
         uMix: gl.getUniformLocation(program, 'uMix'),
         uPointer: gl.getUniformLocation(program, 'uPointer'),
-        uCleanroom: gl.getUniformLocation(program, 'uCleanroom'),
         uHandoff: gl.getUniformLocation(program, 'uHandoff'),
       }
       gl.useProgram(program)
@@ -251,7 +244,6 @@ export default function ScopeScreen({
     let currentMode = modeRef.current
     let prevMode = currentMode
     let mix = 1
-    let cleanroom = cleanroomRef.current ? 1 : 0
     let pointerX = probeRef.current.x
     let pointerY = probeRef.current.y
     let time = 0
@@ -289,7 +281,6 @@ export default function ScopeScreen({
       }
 
       mix = Math.min(1, mix + dt * 3.8)
-      cleanroom += ((cleanroomRef.current ? 1 : 0) - cleanroom) * Math.min(1, dt * 5)
       const pointerLerp = Math.min(1, dt * 12)
       pointerX += (probeRef.current.x - pointerX) * pointerLerp
       pointerY += (probeRef.current.y - pointerY) * pointerLerp
@@ -300,7 +291,6 @@ export default function ScopeScreen({
       gl.uniform1f(uniforms.uPrevMode, prevMode)
       gl.uniform1f(uniforms.uMix, mix)
       gl.uniform2f(uniforms.uPointer, pointerX, pointerY)
-      gl.uniform1f(uniforms.uCleanroom, cleanroom)
       gl.uniform1f(uniforms.uHandoff, scopeHandoffRef.current)
       gl.drawArrays(gl.TRIANGLES, 0, 3)
     }
@@ -394,7 +384,7 @@ export default function ScopeScreen({
       const dpr = Math.min(2, window.devicePixelRatio || 1)
       canvas.width = Math.max(1, Math.round(rect.width * dpr))
       canvas.height = Math.max(1, Math.round(rect.height * dpr))
-      drawFallback(canvas, modeRef.current, probeRef.current, cleanroomRef.current)
+      drawFallback(canvas, modeRef.current, probeRef.current)
     }
 
     paint()
@@ -405,7 +395,7 @@ export default function ScopeScreen({
       resizeObserver.disconnect()
       window.clearInterval(timer)
     }
-  }, [probeRef, reducedMotion, shaderMode, isCleanroom, renderer])
+  }, [probeRef, reducedMotion, shaderMode, renderer])
 
   const probeFromEvent = (clientX: number, clientY: number) => {
     const canvas = canvasRef.current

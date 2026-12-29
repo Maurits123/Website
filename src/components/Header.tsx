@@ -5,13 +5,11 @@ import { usePathname, useRouter } from 'next/navigation'
 import { useState } from 'react'
 import { FileText, Menu, X } from 'lucide-react'
 import { BENCH_CHAPTERS, ChapterId, PROFILE } from '@/data/portfolio'
-import { useTheme } from './ThemeProvider'
 import { useBench } from './BenchContext'
 
 export default function Header() {
   const pathname = usePathname()
   const router = useRouter()
-  const { isCleanroom, toggleMode } = useTheme()
   const { activeChapter, navigateToChapter, setIsResumeOpen } = useBench()
   const [mobileOpen, setMobileOpen] = useState(false)
 
@@ -90,7 +88,7 @@ export default function Header() {
           })}
         </nav>
 
-        {/* Right: Resume Trigger + Tactile Cleanroom Lab Switch */}
+        {/* Right: Resume Trigger + Mobile Menu */}
         <div className="flex items-center gap-2.5">
           <button
             type="button"
@@ -99,37 +97,6 @@ export default function Header() {
           >
             <FileText className="h-3.5 w-3.5 text-bench-orange dark:text-bench-amber" />
             <span>Resume</span>
-          </button>
-
-          {/* Tactile Dual-Mode Mechanical Rocker Switch */}
-          <button
-            type="button"
-            onClick={toggleMode}
-            data-testid="cleanroom-header-toggle"
-            aria-label={
-              isCleanroom ? 'Switch to Daylight Studio Mode' : 'Switch to Cleanroom Dark Lab Mode'
-            }
-            className="group relative inline-flex items-center gap-2 rounded-lg border border-[var(--border-hairline)] bg-[var(--surface-chassis)] px-2.5 py-1.5 font-mono text-[11px] uppercase tracking-wider transition-all hover:border-bench-orange"
-          >
-            <span
-              className={`h-2 w-2 rounded-full transition-all ${
-                isCleanroom
-                  ? 'bg-bench-cyan shadow-[0_0_8px_#38BDF8]'
-                  : 'bg-bench-amber shadow-[0_0_6px_#F59E0B]'
-              }`}
-            />
-            <span className="font-semibold">
-              {isCleanroom ? 'Cleanroom' : 'Daylight'}
-            </span>
-            <span className="relative flex h-4 w-7 items-center rounded-full bg-black/15 p-0.5 dark:bg-black/55">
-              <span
-                className={`h-3 w-3 rounded-full transition-transform duration-200 ${
-                  isCleanroom
-                    ? 'translate-x-3 bg-bench-amber'
-                    : 'translate-x-0 bg-bench-graphite'
-                }`}
-              />
-            </span>
           </button>
 
           <button

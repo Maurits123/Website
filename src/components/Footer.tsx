@@ -2,11 +2,9 @@
 
 import Link from 'next/link'
 import { PROFILE } from '@/data/portfolio'
-import { useTheme } from './ThemeProvider'
 import { useBench } from './BenchContext'
 
 export default function Footer() {
-  const { isCleanroom } = useTheme()
   const { introAvailable, replayIntro } = useBench()
 
   return (
@@ -22,8 +20,7 @@ export default function Footer() {
             {PROFILE.role} · {PROFILE.academicHeadline} · {PROFILE.location}
           </p>
           <p className="font-mono text-[11px] text-[var(--ink-muted)]">
-            Calibration: {isCleanroom ? 'CLEANROOM DARK LAB' : 'DAYLIGHT STUDIO'} · Zero
-            Client JSON Waterfalls · WebGL Oscilloscope
+            Zero Client JSON Waterfalls · WebGL Oscilloscope
           </p>
         </div>
 
