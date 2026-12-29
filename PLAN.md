@@ -77,7 +77,7 @@ Work through one phase per session, top to bottom. Tick the checkboxes and add a
 
 ## Phase 3: Design the 3D power-on intro (storyboard first)
 
-- [ ] Done
+- [x] Done
 
 **Concept: "From silicon to signal."** When the site first loads, a full-screen 3D scene plays for about 4 seconds, then hands off to the 2D oscilloscope. It tells Maurits's story in one move: a real board he designed powers up, and its signal becomes the trace on his scope.
 
@@ -154,3 +154,4 @@ Work through one phase per session, top to bottom. Tick the checkboxes and add a
 - 2026-12-27: Direction changed: 2D oscilloscope, with 3D moved into a load-in intro. Old phases for fixing the 3D console were dropped.
 - 2026-12-27: Phase 1 done. The home-page panel is now a 2D oscilloscope: raw WebGL screen running the existing GLSL, CSS graphite bezel, HTML chapter keys and cleanroom switch. `evaluateByIndex` writes one result so the old X4000 warning is gone. Old 3D console files stay until phase 2.
 - 2026-12-27: Phase 2 done. Deleted the 3D console, cartridges, and three.js shader wrapper. DUT buttons now swap a 2D card under the scope: SVG line art for four artifacts, and front/back GLB renders of the NFC PCB with a CSS flip. Home page no longer imports `three` or `@react-three/*`.
+- 2026-12-28: Phase 3 done. The user approved the "from silicon to signal" intro prototype on `/intro-lab`.
